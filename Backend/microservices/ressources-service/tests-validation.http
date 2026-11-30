@@ -10,23 +10,27 @@
 
 ### ---------- 1. Infrastructure ----------
 
-### 1.1 Config Server : la config du service est servie (200, JSON avec propertySources)
-GET http://localhost:8888/ressources-service/default
-
-### 1.2 Eureka : RESSOURCES-SERVICE et API-GATEWAY doivent apparaitre (ouvrir aussi http://localhost:8761 dans le navigateur)
+### 1.1 Eureka : RESSOURCES-SERVICE et API-GATEWAY doivent apparaitre (ouvrir aussi http://localhost:8761 dans le navigateur)
 GET http://localhost:8761/eureka/apps
 Accept: application/json
 
-### 1.3 Actuator health : status UP, avec db, rabbit, discoveryComposite, diskSpace
+### 1.2 Actuator health : status UP, avec db, discoveryComposite, diskSpace
 GET {{svc}}/actuator/health
 
-### 1.4 Actuator info
+### 1.3 Actuator info
 GET {{svc}}/actuator/info
 
-### 1.5 Actuator metrics
+### 1.4 Actuator metrics
 GET {{svc}}/actuator/metrics/http.server.requests
 
 ### ---------- 2. API REST via la Gateway (passe par Eureka : lb://ressources-service) ----------
+
+### 2.0 Routes chargees par la Gateway -> 200, contient ressources-service
+GET {{gw}}/actuator/gateway/routes
+
+### 2.0b Load balancing : lancer plusieurs fois -> "ressources-service:8085" puis "ressources-service:8095"
+### (seulement si 2 instances tournent : demarrer.ps1 -DeuxInstances)
+GET {{gw}}/api/ressources/instance
 
 ### 2.1 Liste des moyens -> 200, 10 moyens
 GET {{gw}}/api/ressources
@@ -70,7 +74,6 @@ Content-Type: application/json
 
 ### 3.2 Deuxieme incident, 2 camions -> 409 AUCUN_MOYEN_DISPONIBLE
 ### (reserve minimale : chaque caserne garde 1 camion ; seul 1 camion de Jendouba est reservable)
-### -> un evenement MoyensInsuffisants est ecrit dans la table outbox_event
 POST {{gw}}/api/ressources/reservations
 Content-Type: application/json
 
@@ -112,8 +115,3 @@ PATCH {{gw}}/api/ressources/10/statut
 Content-Type: application/json
 
 {"statut":"DISPONIBLE"}
-
-### ---------- 4. Verification apres les evenements RabbitMQ (voir procedure) ----------
-
-### 4.1 Apres InterventionTerminee pour l'incident 5 : plus aucune reservation ACTIVE
-GET {{gw}}/api/ressources/reservations?incidentId=5

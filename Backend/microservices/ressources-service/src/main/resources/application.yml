@@ -1,7 +1,59 @@
-# Le reste de la configuration est dans config-repo/ressources-service.yml,
-# servi par le config-server (http://localhost:8888) : à démarrer avant ce service.
+server:
+  # Pour lancer une 2e instance (démo du load balancing par la Gateway) : SERVER_PORT=8095
+  port: ${SERVER_PORT:8085}
+
 spring:
   application:
-    name: ressources-service
-  config:
-    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+    name: ressources-service       # nom sous lequel le service s'enregistre dans Eureka
+  # Base propre au service : ressources_db (aucune table partagée avec les autres services)
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/ressources_db?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+# ---------- Eureka (chapitre 4 : Discovery Server) ----------
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true          # le statut de /actuator/health est publié dans Eureka
+  instance:
+    prefer-ip-address: true
+    # Un identifiant par instance : permet de voir 2 instances (ports différents) dans Eureka
+    instance-id: ${spring.application.name}:${server.port}
+
+# ---------- Actuator (chapitre 4 : observabilité) ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  application:
+    nom: ressources-service
+    description: Forest Fire Watch - Service 5 Ressources (moyens de lutte)
+    version: 0.0.1
+
+# ---------- Swagger / OpenAPI (chapitre 2) ----------
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+# ---------- Règles métier ----------
+ressources:
+  reserve-minimale-camions: 1
+  donnees-demo: true

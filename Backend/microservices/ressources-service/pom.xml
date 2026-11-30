@@ -44,20 +44,10 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Communication asynchrone : RabbitMQ -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
-        </dependency>
-
-        <!-- Spring Cloud : Eureka + Config Server -->
+        <!-- Spring Cloud : client Eureka (découverte de services) -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-config</artifactId>
         </dependency>
 
         <!-- Supervision + documentation Swagger -->
@@ -71,7 +61,7 @@
             <version>2.6.0</version>
         </dependency>
 
-        <!-- Tests : base MySQL dédiée ressources_test_db (même connecteur que l'application), sans RabbitMQ -->
+        <!-- Tests : base MySQL dédiée ressources_test_db (même connecteur que l'application) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
