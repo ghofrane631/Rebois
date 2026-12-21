@@ -25,6 +25,17 @@ import static org.mockito.Mockito.verify;
 @ActiveProfiles("test")
 class RestaurationApiIntegrationTest {
 
+    /** Ces tests appellent l'API en HTTP réel sans jeton : la sécurité est testée dans SecuriteRestaurationTest. */
+    @org.springframework.boot.test.context.TestConfiguration
+    static class SecuriteOuverte {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.core.annotation.Order(1)
+        org.springframework.security.web.SecurityFilterChain ouvert(org.springframework.security.config.annotation.web.builders.HttpSecurity http) throws Exception {
+            return http.csrf(c -> c.disable()).authorizeHttpRequests(a -> a.anyRequest().permitAll()).build();
+        }
+    }
+
+
     @Autowired
     private TestRestTemplate restTemplate;
 

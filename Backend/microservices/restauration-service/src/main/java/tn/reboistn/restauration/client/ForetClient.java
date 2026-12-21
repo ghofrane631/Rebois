@@ -4,7 +4,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(name = "foret-service", url = "${services.foret.url}", fallbackFactory = ForetClientFallbackFactory.class)
+@FeignClient(name = "foret-service", fallbackFactory = ForetClientFallbackFactory.class)
 public interface ForetClient {
 
     @GetMapping("/api/secteurs/{secteurId}/vegetation")

@@ -1,9 +1,12 @@
 spring:
+  cloud:
+    config:
+      enabled: false
   datasource:
-    url: "${TEST_DB_URL:jdbc:mysql://localhost:3306/restauration_test?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}"
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${TEST_DB_USERNAME:root}
-    password: ${TEST_DB_PASSWORD:}
+    url: jdbc:h2:mem:restauration_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -14,10 +17,13 @@ spring:
       direct:
         auto-startup: false
 
+eureka:
+  client:
+    enabled: false
+
 app:
   outbox:
     delay: 3600000
 
-services:
-  foret:
-    url: http://localhost:65535
+# Décodeur JWT factice : les tests injectent leur propre authentification (spring-security-test)
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://localhost:9/certs
