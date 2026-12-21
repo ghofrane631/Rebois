@@ -22,6 +22,7 @@
   },
   "users": [
     {
+      "id": "a0000000-0000-4000-8000-000000000001",
       "username": "admin",
       "enabled": true,
       "email": "admin@ffw.tn",
@@ -32,6 +33,7 @@
       "realmRoles": ["ADMIN"]
     },
     {
+      "id": "a0000000-0000-4000-8000-000000000002",
       "username": "garde",
       "enabled": true,
       "email": "garde@ffw.tn",
@@ -42,6 +44,7 @@
       "realmRoles": ["GARDE"]
     },
     {
+      "id": "a0000000-0000-4000-8000-000000000003",
       "username": "benevole",
       "enabled": true,
       "email": "benevole@ffw.tn",
@@ -52,6 +55,7 @@
       "realmRoles": ["BENEVOLE"]
     },
     {
+      "id": "a0000000-0000-4000-8000-000000000004",
       "username": "protection",
       "enabled": true,
       "email": "protection@ffw.tn",
@@ -62,6 +66,7 @@
       "realmRoles": ["PROTECTION_CIVILE"]
     },
     {
+      "id": "a0000000-0000-4000-8000-000000000005",
       "username": "service-account-ffw-services",
       "enabled": true,
       "serviceAccountClientId": "ffw-services",
