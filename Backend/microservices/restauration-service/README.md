@@ -59,7 +59,7 @@ pour ignorer les doublons; l'identifiant d'incident est également unique.
 Le service appelle Forêt via `GET /api/secteurs/{secteurId}/vegetation` pour récupérer
 la végétation cible. Si Forêt est indisponible, le plan est créé sans végétation cible.
 
-Les échanges RabbitMQ sont configurables dans `application.yml` via les clés
+Les échanges RabbitMQ sont configurables dans `config-server/src/main/resources/config/restauration-service.properties` via les clés
 `app.events.*`. Le contrôle JWT et des rôles doit être appliqué par l'API Gateway du projet.
 Les événements sortants sont sauvegardés dans l'outbox MySQL avec les changements métier,
 puis marqués publiés uniquement après confirmation du routage par RabbitMQ.

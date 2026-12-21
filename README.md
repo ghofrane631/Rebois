@@ -488,7 +488,7 @@ sequenceDiagram
 | 🧩 Services métier | **Spring Boot 3.3**, Java 17 | API REST, documentées avec **Swagger** (springdoc-openapi), regroupées à la Gateway |
 | 🚪 Point d'entrée | **Spring Cloud Gateway** | Routage `lb://`, validation du JWT, CORS |
 | 📇 Découverte | **Eureka** | Enregistrement et découverte des services |
-| 🗂️ Configuration | **Spring Cloud Config Server** | Un fichier par service dans `config-repo/` |
+| 🗂️ Configuration | **Spring Cloud Config Server** | Profil `native` : un `<service>.properties` par microservice dans `config-server/src/main/resources/config/` |
 | 🔐 Sécurité | **Keycloak** (OIDC) | Realm `forest-fire-watch`, 4 rôles, tokens JWT |
 | 📨 Messagerie | **RabbitMQ** | Événements, outbox, retry, dead-letter queue |
 | 🛟 Résilience | **Resilience4j** | Timeout, retry, circuit breaker |
@@ -594,8 +594,7 @@ Rebois/
 │   ├── 🐳 docker-compose.yml        lancement global (15 conteneurs)
 │   ├── .env.example                 variables (mots de passe)
 │   ├── 🚪 api-gateway/              Spring Cloud Gateway + Swagger regroupé
-│   ├── 🗂️ config-server/            Spring Cloud Config Server
-│   ├── 📄 config-repo/              configuration centralisée
+│   ├── 🗂️ config-server/            Config Server : src/main/resources/config/<service>.properties
 │   ├── 📇 discovery-server/         Eureka
 │   ├── 🔐 keycloak/                 realm forest-fire-watch (JSON importé)
 │   ├── docker/                      script d'initialisation PostgreSQL

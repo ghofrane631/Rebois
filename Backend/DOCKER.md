@@ -15,7 +15,7 @@ docker compose down             # arrêter (données conservées) | down -v : to
 |---|---|---|
 | api-gateway | 8080 | point d'entrée unique (JWT vérifié ici) |
 | eureka | 8761 | découverte de services |
-| config-server | 8888 | configuration centralisée (`config-repo`) |
+| config-server | 8888 | configuration centralisée (`config-server/src/main/resources/config/`) |
 | keycloak | 8180 | realm `forest-fire-watch` importé au démarrage |
 | user-service / foret-service / ms-signalement / ms-risque / ressources-service / coordination-crise / restauration-service | 8081 à 8087 | microservices |
 | mysql (3307), postgres+PostGIS (5433), mongo (27017), rabbitmq (5672, console 15672) | | une base par service |
