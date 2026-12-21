@@ -134,12 +134,8 @@ services:
     image: ffw/config-server:1.0
     container_name: ffw-config-server
     restart: unless-stopped
-    environment:
-      CONFIG_REPO_PATH: file:/config-repo
     ports:
       - "8888:8888"
-    volumes:
-      - ./config-repo:/config-repo:ro
     healthcheck:
       test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8888' || exit 1"]
       interval: 10s
