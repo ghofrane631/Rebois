@@ -8,12 +8,12 @@ Il gère chaque incident de bout en bout : un feu confirmé ouvre un incident, q
 
 | Élément | Valeur |
 |---|---|
-| Port | 8088 (2e instance : `SERVER_PORT=8098`) |
+| Port | 8086 (2e instance : `SERVER_PORT=8096`) |
 | Nom Eureka | `coordination-crise` (affiché `COORDINATION-CRISE`) |
 | Base | MySQL `coordination_db` (créée au démarrage si absente) |
 | Messagerie | RabbitMQ, exchange `ffw.events` |
-| Swagger | http://localhost:8088/swagger-ui.html |
-| Santé | http://localhost:8088/actuator/health |
+| Swagger | http://localhost:8086/swagger-ui.html |
+| Santé | http://localhost:8086/actuator/health |
 
 ## Lancement
 
@@ -28,7 +28,7 @@ mvn spring-boot:run
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `SERVER_PORT` | `8088` | port de l'instance |
+| `SERVER_PORT` | `8086` | port de l'instance |
 | `DB_HOST` | `localhost` | hôte MySQL |
 | `DB_USER` | `root` | utilisateur MySQL |
 | `DB_PASSWORD` | vide | mot de passe MySQL |
@@ -37,13 +37,13 @@ mvn spring-boot:run
 | `RABBIT_HOST` | `localhost` | serveur RabbitMQ |
 | `EVENTS_EXCHANGE` | `ffw.events` | exchange commun des événements |
 | `RABBIT_HEALTH` | `false` | inclure RabbitMQ dans `/actuator/health` (à activer quand RabbitMQ tourne) |
-| `RESSOURCES_SERVICE` / `SIGNALEMENT_SERVICE` / `USER_SERVICE` | `ressources-service` / `signalement` / `ms-user` | noms Eureka des services appelés |
+| `RESSOURCES_SERVICE` / `SIGNALEMENT_SERVICE` / `USER_SERVICE` | `ressources-service` / `signalement` / `user-service` | noms Eureka des services appelés |
 
 Docker (après `mvn package`) :
 
 ```bash
 docker build -t ms-coordination-crise .
-docker run -p 8088:8088 -e DB_HOST=host.docker.internal -e DB_PASSWORD=... -e EUREKA_URL=http://host.docker.internal:8761/eureka ms-coordination-crise
+docker run -p 8086:8086 -e DB_HOST=host.docker.internal -e DB_PASSWORD=... -e EUREKA_URL=http://host.docker.internal:8761/eureka ms-coordination-crise
 ```
 
 Tests : `mvn test` (profil `test` : base H2 en mémoire, utilisée uniquement pour les tests).
@@ -103,7 +103,7 @@ Synchrone (OpenFeign) : quand la réponse est nécessaire pour continuer.
 |---|---|---|
 | ressources-service | réservation des moyens les plus proches | incident en `MOYENS_A_AFFECTER`, réservation à relancer (503) |
 | signalement | position du feu si elle manque | incident ouvert sans position, en `MOYENS_A_AFFECTER` |
-| ms-user | utilisateurs de la zone à alerter | seuls les abonnés locaux sont alertés |
+| user-service | utilisateurs de la zone à alerter | seuls les abonnés locaux sont alertés |
 
 Asynchrone (RabbitMQ, exchange `ffw.events`) : pour informer sans attendre de réponse.
 
@@ -121,7 +121,7 @@ Chaque événement consommé est traité une seule fois (eventId enregistré). U
 ## Observabilité (Eureka et Actuator)
 
 Le service s'enregistre dans Eureka (`discovery-server`, port 8761) sous le nom `coordination-crise`,
-avec un identifiant par instance (`coordination-crise:8088`, `coordination-crise:8098`…).
+avec un identifiant par instance (`coordination-crise:8086`, `coordination-crise:8096`…).
 
 | Endpoint | Contenu |
 |---|---|
@@ -141,8 +141,8 @@ avec un identifiant par instance (`coordination-crise:8088`, `coordination-crise
 Lancer deux instances :
 
 ```powershell
-mvn spring-boot:run                                              # instance 1 : port 8088
-mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8098"   # instance 2
+mvn spring-boot:run                                              # instance 1 : port 8086
+mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8096"   # instance 2
 ```
 
 ## Prochaines étapes

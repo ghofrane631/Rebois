@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record FeuConfirme(
         String eventId,
-        @JsonAlias("feuId") Long signalementId,
+        @JsonAlias("feuId") String signalementId,
         Long secteurId,
         String gouvernorat,
         Double latitude,

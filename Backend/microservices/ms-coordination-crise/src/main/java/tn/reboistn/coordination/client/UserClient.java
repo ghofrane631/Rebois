@@ -7,14 +7,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-/** Appel synchrone vers ms-user : utilisateurs d'une zone, destinataires des alertes. */
-@FeignClient(name = "${clients.user:ms-user}", contextId = "userClient")
+/** Appel synchrone vers user-service : utilisateurs d'une zone, destinataires des alertes. */
+@FeignClient(name = "${clients.user:user-service}", contextId = "userClient")
 public interface UserClient {
 
     @GetMapping("/api/users")
     List<Utilisateur> parZone(@RequestParam("gouvernorat") String gouvernorat);
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Utilisateur(String id, String role) {
+    record Utilisateur(@com.fasterxml.jackson.annotation.JsonProperty("keycloakId") String id, String role) {
     }
 }

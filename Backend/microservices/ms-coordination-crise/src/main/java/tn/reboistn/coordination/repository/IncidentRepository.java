@@ -10,5 +10,5 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     List<Incident> findByStatut(StatutIncident statut);
 
-    boolean existsBySignalementId(Long signalementId);
+    boolean existsBySignalementId(String signalementId);
 }

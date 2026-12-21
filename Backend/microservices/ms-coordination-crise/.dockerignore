@@ -1,5 +1,15 @@
-target
-.idea
+# Fichiers inutiles pour construire l'image (le contexte envoyé à Docker reste léger)
+target/
+.idea/
 *.iml
+.mvn/
+mvnw
+mvnw.cmd
+HELP.md
+*.log
+*.err
 .git
-README.md
+.gitignore
+.gitattributes
+Dockerfile
+.dockerignore

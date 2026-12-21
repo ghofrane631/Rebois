@@ -26,7 +26,7 @@ public class Incident {
     /** Référence vers le signalement confirmé (ms-signalement) : un seul incident par feu. */
     @NotNull
     @Column(unique = true, nullable = false)
-    private Long signalementId;
+    private String signalementId;
 
     /** Référence vers le secteur touché (ms-foret). */
     @NotNull

@@ -34,6 +34,14 @@ public class OutboxPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
+    /** Type métier de l'événement -> clé de routage commune (voir README, section événements). */
+    static String cleDeRoutage(String type) {
+        return switch (type) {
+            case "MoyensInsuffisants" -> RabbitConfig.RK_MOYENS_INSUFFISANTS;
+            default -> throw new IllegalArgumentException("Type d'événement sans clé de routage : " + type);
+        };
+    }
+
     @Scheduled(fixedDelayString = "${ressources.outbox.delai-ms:2000}")
     @Transactional
     public void publier() {
@@ -44,7 +52,7 @@ public class OutboxPublisher {
                     .setHeader("eventType", e.getType())
                     .build();
             try {
-                rabbitTemplate.send(RabbitConfig.EXCHANGE, e.getType(), message);
+                rabbitTemplate.send(RabbitConfig.EXCHANGE, cleDeRoutage(e.getType()), message);
                 e.marquerPublie();
                 log.info("Événement publié : {} ({})", e.getType(), e.getEventId());
             } catch (AmqpException ex) {

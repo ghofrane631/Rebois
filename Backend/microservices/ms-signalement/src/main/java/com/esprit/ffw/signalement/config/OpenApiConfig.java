@@ -31,6 +31,7 @@ import org.springframework.context.annotation.Configuration;
                         """,
                 contact = @Contact(name = "Ghofrane Jridi — équipe ReboisTN")),
         servers = {
+                @Server(url = "/", description = "Même adresse que cette page (Gateway ou service)"),
                 @Server(url = "http://localhost:8083", description = "Service en direct"),
                 @Server(url = "http://localhost:8080", description = "Via l'API Gateway (Eureka)")
         })

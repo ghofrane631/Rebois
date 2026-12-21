@@ -36,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@org.springframework.security.test.context.support.WithMockUser(roles = {"ADMIN", "PROTECTION_CIVILE", "GARDE"})
 class CoordinationCriseApplicationTests {
 
     @Autowired
@@ -139,11 +140,11 @@ class CoordinationCriseApplicationTests {
 
     @Test
     void feuConfirmeOuvreUnIncidentUneSeuleFois() {
-        FeuConfirme evenement = new FeuConfirme("evt-1", 400L, 9L, "Nabeul", 36.5, 10.7, 4, "TRES_ELEVE");
+        FeuConfirme evenement = new FeuConfirme("evt-1", "400", 9L, "Nabeul", 36.5, 10.7, 4, "TRES_ELEVE");
         evenementService.surFeuConfirme(evenement);
         evenementService.surFeuConfirme(evenement);   // message reçu deux fois
 
-        assertThat(incidentRepository.findAll().stream().filter(i -> i.getSignalementId() == 400L)).hasSize(1);
+        assertThat(incidentRepository.findAll().stream().filter(i -> "400".equals(i.getSignalementId()))).hasSize(1);
     }
 
     @Test

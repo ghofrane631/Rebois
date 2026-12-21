@@ -30,6 +30,7 @@ public class Signalement {
 
     @Schema(description = "Secteur forestier rattaché (null si ms-foret était indisponible)", example = "14")
     private Long secteurId;
+    private String gouvernorat;   // repris du secteur Forêt, transmis dans FeuConfirme
 
     @Schema(description = "Type observé", example = "FUMEE")
     private TypeSignalement type;

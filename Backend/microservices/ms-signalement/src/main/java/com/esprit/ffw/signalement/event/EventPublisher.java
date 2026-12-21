@@ -25,7 +25,7 @@ public class EventPublisher {
     private final ObjectMapper mapper;
 
     public void publierFeuConfirme(Signalement s) {
-        FeuConfirmeEvent event = new FeuConfirmeEvent(UUID.randomUUID(), s.getId(), s.getSecteurId(),
+        FeuConfirmeEvent event = new FeuConfirmeEvent(UUID.randomUUID(), s.getId(), s.getSecteurId(), s.getGouvernorat(),
                 s.getPosition().getY(), s.getPosition().getX(), s.getIntensite(), Instant.now());
         enregistrer(event.eventId().toString(), "FeuConfirme", RabbitConfig.KEY_FEU_CONFIRME, event);
     }

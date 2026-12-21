@@ -6,8 +6,9 @@ import java.time.LocalDateTime;
 public record InterventionTerminee(
         String eventId,
         Long incidentId,
-        Long signalementId,
+        String signalementId,
         Long secteurId,
+        String gouvernorat,
         Double surfaceBruleeHa,
         LocalDateTime date) {
 }

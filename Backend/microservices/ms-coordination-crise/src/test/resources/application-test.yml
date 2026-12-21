@@ -21,3 +21,6 @@ eureka:
 
 escalade:
   intervalle-ms: 3600000
+
+# Décodeur JWT factice : les tests injectent leur propre authentification (spring-security-test)
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://localhost:9/certs

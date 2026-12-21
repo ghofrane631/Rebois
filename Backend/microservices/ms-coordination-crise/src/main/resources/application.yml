@@ -1,7 +1,12 @@
 server:
-  port: ${SERVER_PORT:8088}   # une 2e instance : SERVER_PORT=8098
+  port: ${SERVER_PORT:8086}   # une 2e instance : SERVER_PORT=8096
 
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/forest-fire-watch/protocol/openid-connect/certs
   application:
     name: coordination-crise
   config:
@@ -19,9 +24,13 @@ spring:
   rabbitmq:
     host: ${RABBIT_HOST:localhost}
     port: ${RABBIT_PORT:5672}
+    connection-timeout: 2s              # RabbitMQ arrêté : échouer vite plutôt que bloquer la requête
+    publisher-confirm-type: correlated  # confirmation de réception par le broker
+    publisher-returns: true             # prévenu si aucune queue ne reçoit le message
+    template:
+      mandatory: true
     username: ${RABBIT_USER:guest}
     password: ${RABBIT_PASSWORD:guest}
-    connection-timeout: 2s
     listener:
       simple:
         default-requeue-rejected: false   # après les essais, le message part en dead-letter
@@ -56,7 +65,7 @@ eureka:
 clients:
   signalement: ${SIGNALEMENT_SERVICE:signalement}
   ressources: ${RESSOURCES_SERVICE:ressources-service}
-  user: ${USER_SERVICE:ms-user}
+  user: ${USER_SERVICE:user-service}
 
 # RabbitMQ : exchange commun et clés de routage (une clé par type d'événement)
 evenements:
@@ -106,3 +115,9 @@ info:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+# Jeton de service (client credentials) : appels OpenFeign déclenchés par un événement RabbitMQ, sans utilisateur connecté
+keycloak:
+  token-url: ${KEYCLOAK_URL:http://localhost:8180}/realms/forest-fire-watch/protocol/openid-connect/token
+  client-id: ${SERVICES_CLIENT_ID:ffw-services}
+  client-secret: ${SERVICES_CLIENT_SECRET:ffw-services-secret}

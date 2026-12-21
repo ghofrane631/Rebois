@@ -130,7 +130,7 @@ public class IncidentService {
 
         publisher.interventionTerminee(new InterventionTerminee(
                 UUID.randomUUID().toString(), incident.getId(), incident.getSignalementId(),
-                incident.getSecteurId(), request.surfaceBruleeHa(), LocalDateTime.now()));
+                incident.getSecteurId(), incident.getGouvernorat(), request.surfaceBruleeHa(), LocalDateTime.now()));
         return enregistre;
     }
 

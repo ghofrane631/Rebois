@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 public interface SignalementClient {
 
     @GetMapping("/api/signalements/{id}")
-    Signalement detail(@PathVariable("id") Long id);
+    Signalement detail(@PathVariable("id") String id);
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Signalement(Long id, Long secteurId, Double latitude, Double longitude, Integer intensite) {
+    record Signalement(String id, Long secteurId, Double latitude, Double longitude, Integer intensite) {
     }
 }

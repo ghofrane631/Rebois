@@ -1,4 +1,4 @@
-# Configuration des tests : MySQL (base séparée ressources_test_db), sans Eureka, Config Server ni RabbitMQ.
+# Configuration des tests : base H2 en mémoire (mode MySQL), sans Eureka, Config Server ni RabbitMQ.
 # La base de test est recréée à chaque lancement : les données de ressources_db ne sont jamais touchées.
 spring:
   application:
@@ -9,9 +9,9 @@ spring:
       import-check:
         enabled: false
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/ressources_test_db?createDatabaseIfNotExist=true&serverTimezone=UTC
-    username: ${DB_USER:root}
-    password: ${DB_PASSWORD:}
+    url: jdbc:h2:mem:ressources_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -30,3 +30,6 @@ ressources:
   donnees-demo: false
   outbox:
     publisher-enabled: false
+
+# Décodeur JWT factice : les tests injectent leur propre authentification (spring-security-test)
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://localhost:9/certs

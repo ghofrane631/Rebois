@@ -72,7 +72,7 @@ class SignalementServiceTest {
     @Test
     void creerAvecForetDisponibleRattacheLeSecteur() {
         aucunVoisin();
-        when(foret.localiser(anyDouble(), anyDouble())).thenReturn(Optional.of(new SecteurDto(14L, "ZAG-03")));
+        when(foret.localiser(anyDouble(), anyDouble())).thenReturn(Optional.of(new SecteurDto(14L, "ZAG-03", "Zaghouan")));
         when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
         var req = new SignalementRequest(TypeSignalement.FEU, 36.42, 10.08, 4, null, null);
 
