@@ -1,11 +1,11 @@
 # Verification rapide du projet (lecture seule : aucune donnee modifiee).
 # Usage : powershell -ExecutionPolicy Bypass -File .\verifier.ps1
 $checks = @(
+  @{ Nom = "Config Server";                 Url = "http://localhost:8888/ressources-service/default"; Code = 200 },
   @{ Nom = "Eureka (dashboard)";            Url = "http://localhost:8761";                           Code = 200 },
   @{ Nom = "Ressources - actuator/health";  Url = "http://localhost:8085/actuator/health";           Code = 200 },
   @{ Nom = "Ressources - actuator/info";    Url = "http://localhost:8085/actuator/info";             Code = 200 },
   @{ Nom = "Ressources - Swagger";          Url = "http://localhost:8085/v3/api-docs";               Code = 200 },
-  @{ Nom = "Gateway -> routes chargees";    Url = "http://localhost:8080/actuator/gateway/routes";   Code = 200 },
   @{ Nom = "Gateway -> liste des moyens";   Url = "http://localhost:8080/api/ressources";            Code = 200 },
   @{ Nom = "Gateway -> moyen inconnu (404)";Url = "http://localhost:8080/api/ressources/999999";     Code = 404 }
 )

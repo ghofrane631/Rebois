@@ -3,7 +3,6 @@ package tn.esprit.forestfirewatch.ressources.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.forestfirewatch.ressources.dto.Dtos.RessourceRequest;
@@ -20,18 +19,9 @@ import java.util.List;
 public class RessourceController {
 
     private final RessourceService ressourceService;
-    private final String port;
 
-    public RessourceController(RessourceService ressourceService, @Value("${server.port:8085}") String port) {
+    public RessourceController(RessourceService ressourceService) {
         this.ressourceService = ressourceService;
-        this.port = port;
-    }
-
-    /** Démo du load balancing : appelé plusieurs fois via la Gateway, le port change d'une instance à l'autre. */
-    @GetMapping("/instance")
-    @Operation(summary = "Instance qui a répondu (nom Eureka + port)", description = "200")
-    public String instance() {
-        return "ressources-service:" + port;
     }
 
     @PostMapping

@@ -9,6 +9,25 @@
       "name": "1. Infrastructure",
       "item": [
         {
+          "name": "Config Server - config du service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8888/ressources-service/default"
+          }
+        },
+        {
           "name": "Eureka - services enregistres",
           "event": [
             {
@@ -71,46 +90,6 @@
     {
       "name": "2. API via la Gateway",
       "item": [
-        {
-          "name": "Gateway - routes chargees",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Route ressources-service presente\", () => pm.expect(pm.response.json().map(r => r.route_id)).to.include(\"ressources-service\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gw}}/actuator/gateway/routes"
-          }
-        },
-        {
-          "name": "Load balancing - instance qui repond (lancer 2 fois)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
-                  "console.log(\"Instance : \" + pm.response.text());"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gw}}/api/ressources/instance"
-          }
-        },
         {
           "name": "Lister les moyens",
           "event": [
@@ -325,7 +304,7 @@
                 }
               }
             },
-            "description": "Un seul camion reservable (Jendouba) : refus complet."
+            "description": "Un seul camion reservable (Jendouba) : refus complet, MoyensInsuffisants dans outbox_event."
           }
         },
         {

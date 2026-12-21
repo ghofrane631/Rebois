@@ -1,55 +1,6 @@
-# =====================================================================
-# API Gateway : point d'entrée unique de Forest Fire Watch (port 8080).
-# Le client appelle toujours http://localhost:8080/api/... ; la Gateway
-# demande à Eureka où se trouve le service, puis lui transmet la requête.
-# =====================================================================
-server:
-  port: 8080
-
+# Les routes et le port sont dans config-repo/api-gateway.yml, servi par le config-server.
 spring:
   application:
     name: api-gateway
-  cloud:
-    gateway:
-      routes:
-        # Service 5 : Ressources
-        # lb:// = "load balancer" : la Gateway cherche les instances de ressources-service
-        # dans Eureka et répartit les requêtes entre elles (round robin).
-        - id: ressources-service
-          uri: lb://ressources-service
-          predicates:
-            - Path=/api/ressources/**
-
-        # Les routes des autres services s'ajoutent ici sur le même modèle, par exemple :
-        # - id: foret-service
-        #   uri: lb://foret-service
-        #   predicates:
-        #     - Path=/api/forets/**
-
-      # Autorise le front Angular (localhost:4200) à appeler la Gateway
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowed-origins: "http://localhost:4200"
-            allowed-methods: "*"
-            allowed-headers: "*"
-
-# La Gateway est elle-même un client Eureka : elle s'y enregistre et lit le registre
-eureka:
-  client:
-    service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-    register-with-eureka: true
-    fetch-registry: true
-  instance:
-    prefer-ip-address: true
-
-# /actuator/gateway/routes liste les routes chargées (utile pour la démo)
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,gateway
-  endpoint:
-    gateway:
-      enabled: true
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

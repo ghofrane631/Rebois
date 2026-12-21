@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Codes de réponse du contrat d'API : 201, 400, 404. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@org.springframework.security.test.context.support.WithMockUser(roles = {"ADMIN", "PROTECTION_CIVILE"})
 class ApiRessourcesTest {
 
     @Autowired MockMvc mvc;

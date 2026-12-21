@@ -2,9 +2,15 @@ package tn.esprit.forestfirewatch.ressources.entity;
 
 import jakarta.persistence.*;
 
-/** Un moyen de lutte (camion, équipe, hélicoptère, bulldozer) rattaché à une caserne. */
+/**
+ * Un moyen de lutte (camion, équipe, hélicoptère, bulldozer) rattaché à une caserne.
+ * La colonne version active le verrouillage optimiste : deux réservations
+ * simultanées du même moyen ne peuvent pas réussir toutes les deux.
+ */
 @Entity
-@Table(name = "ressource")
+@Table(name = "ressource", indexes = {
+        @Index(name = "idx_type_statut_gouvernorat", columnList = "type, statut, gouvernorat")
+})
 public class Ressource {
 
     @Id
@@ -33,6 +39,9 @@ public class Ressource {
     @Column(nullable = false, length = 16)
     private StatutRessource statut = StatutRessource.DISPONIBLE;
 
+    @Version
+    private int version;
+
     public Ressource() {
     }
 
@@ -57,4 +66,5 @@ public class Ressource {
     public void setLongitude(double longitude) { this.longitude = longitude; }
     public StatutRessource getStatut() { return statut; }
     public void setStatut(StatutRessource statut) { this.statut = statut; }
+    public int getVersion() { return version; }
 }

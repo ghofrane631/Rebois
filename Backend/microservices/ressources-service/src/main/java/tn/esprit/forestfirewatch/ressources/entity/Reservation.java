@@ -9,7 +9,9 @@ import java.time.LocalDateTime;
  * On ne garde que l'identifiant de l'incident : ses données appartiennent à Coordination de crise.
  */
 @Entity
-@Table(name = "reservation")
+@Table(name = "reservation", indexes = {
+        @Index(name = "idx_incident_statut", columnList = "incident_id, statut")
+})
 public class Reservation {
 
     @Id

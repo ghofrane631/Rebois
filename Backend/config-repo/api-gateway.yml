@@ -1,0 +1,145 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Les clés publiques de Keycloak : la signature du JWT est vérifiée localement
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/forest-fire-watch/protocol/openid-connect/certs
+  cloud:
+    gateway:
+      routes:
+        # Service 5 : Ressources
+        - id: ressources-service
+          uri: lb://ressources-service
+          predicates:
+            - Path=/api/ressources/**
+
+        # Service 2 : Signalement
+        - id: signalement
+          uri: lb://signalement
+          predicates:
+            - Path=/api/signalements/**
+
+        # Service 3 : Risque
+        - id: ms-risque
+          uri: lb://ms-risque
+          predicates:
+            - Path=/api/risque/**
+
+        # Service 4 : Coordination de crise
+        - id: coordination-crise
+          uri: lb://coordination-crise
+          predicates:
+            - Path=/api/incidents/**, /api/alertes/**, /api/abonnements/**, /api/regles-escalade/**
+
+        # Service commun : User
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**, /api/unites/**
+
+        # Service Foret
+        - id: foret-service
+          uri: lb://foret-service
+          predicates:
+            - Path=/api/forets/**, /api/secteurs/**, /api/zones/**, /api/regions/**, /api/delegations/**
+
+        # Service Restauration
+        - id: restauration-service
+          uri: lb://restauration-service
+          predicates:
+            - Path=/api/restauration/**
+
+
+        # ---------- Documentation : /docs/<service>/... -> /v3/api-docs du service (Swagger regroupé) ----------
+        - id: docs-user
+          uri: lb://user-service
+          predicates:
+            - Path=/docs/user/v3/api-docs
+          filters:
+            - RewritePath=/docs/user/(?<suite>.*), /$\{suite}
+
+        - id: docs-foret
+          uri: lb://foret-service
+          predicates:
+            - Path=/docs/foret/api-docs
+          filters:
+            - RewritePath=/docs/foret/(?<suite>.*), /$\{suite}
+
+        - id: docs-signalement
+          uri: lb://signalement
+          predicates:
+            - Path=/docs/signalement/v3/api-docs
+          filters:
+            - RewritePath=/docs/signalement/(?<suite>.*), /$\{suite}
+
+        - id: docs-risque
+          uri: lb://ms-risque
+          predicates:
+            - Path=/docs/risque/v3/api-docs
+          filters:
+            - RewritePath=/docs/risque/(?<suite>.*), /$\{suite}
+
+        - id: docs-ressources
+          uri: lb://ressources-service
+          predicates:
+            - Path=/docs/ressources/v3/api-docs
+          filters:
+            - RewritePath=/docs/ressources/(?<suite>.*), /$\{suite}
+
+        - id: docs-coordination
+          uri: lb://coordination-crise
+          predicates:
+            - Path=/docs/coordination/v3/api-docs
+          filters:
+            - RewritePath=/docs/coordination/(?<suite>.*), /$\{suite}
+
+        - id: docs-restauration
+          uri: lb://restauration-service
+          predicates:
+            - Path=/docs/restauration/v3/api-docs
+          filters:
+            - RewritePath=/docs/restauration/(?<suite>.*), /$\{suite}
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "http://localhost:4200"
+            allowed-methods: "*"
+            allowed-headers: "*"
+
+# Swagger regroupé : http://localhost:8080/swagger-ui.html (menu "Select a definition" en haut à droite)
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    urls-primary-name: Signalement
+    urls:
+      - name: User (commun)
+        url: /docs/user/v3/api-docs
+      - name: Forêt
+        url: /docs/foret/api-docs
+      - name: Signalement
+        url: /docs/signalement/v3/api-docs
+      - name: Risque
+        url: /docs/risque/v3/api-docs
+      - name: Ressources
+        url: /docs/ressources/v3/api-docs
+      - name: Coordination de crise
+        url: /docs/coordination/v3/api-docs
+      - name: Restauration
+        url: /docs/restauration/v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

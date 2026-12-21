@@ -1,0 +1,364 @@
+﻿# =====================================================================
+#  Forest Fire Watch - application complète (atelier Docker Compose)
+#    docker compose up -d --build     # construire et démarrer
+#    docker compose ps                # état et santé
+#    docker compose down              # arrêter (les données restent)  |  down -v : tout effacer
+#  Les mots de passe ont une valeur par défaut ; copier .env.example en .env pour les changer.
+#  Point d'entrée unique : http://localhost:8080 (Gateway). Eureka : http://localhost:8761
+# =====================================================================
+name: forest-fire-watch
+
+# Variables communes aux microservices Spring
+x-spring-commun: &spring-commun
+  CONFIG_SERVER_URL: http://config-server:8888
+  EUREKA_URL: http://eureka:8761/eureka
+  KEYCLOAK_URL: http://keycloak:8180
+  RABBIT_HOST: rabbitmq
+  RABBIT_USER: ${RABBITMQ_USER:-ffw}
+  RABBIT_PASSWORD: ${RABBITMQ_PASSWORD:-ffw}
+
+# Démarrage ordonné : l'infrastructure doit être saine avant les microservices
+x-attend-infra: &attend-infra
+  config-server:
+    condition: service_healthy
+  eureka:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+  keycloak:
+    condition: service_healthy
+
+services:
+
+  # ------------------------------------------------------------------ infrastructure
+  mysql:
+    image: mysql:8.4
+    container_name: ffw-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "3307:3306"                     # 3307 sur le poste : évite le conflit avec un MySQL local (XAMPP)
+    volumes:
+      - mysql-data:/var/lib/mysql       # risque_db, coordination_db, ressources_db, restauration_db (créées par les services)
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [ffw-net]
+
+  postgres:
+    image: postgis/postgis:16-3.4       # PostgreSQL + PostGIS (foret-service : données géographiques)
+    container_name: ffw-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Script exécuté UNE SEULE FOIS (volume vide) : crée user_db et foret_db (+ extension PostGIS)
+      - ./docker/init-postgres.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d foret_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks: [ffw-net]
+
+  mongo-signalement:
+    image: mongo:7
+    container_name: ffw-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-signalement-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks: [ffw-net]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: ffw-rabbitmq
+    hostname: ffw-rabbitmq              # nom de nœud fixe : les données du volume restent lisibles
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-ffw}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-ffw}
+    ports:
+      - "5672:5672"                     # AMQP
+      - "15672:15672"                   # console web
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks: [ffw-net]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: ffw-keycloak
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm", "--http-port=8180"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro      # realm forest-fire-watch (rôles, utilisateurs, clients)
+    healthcheck:                        # prêt dès que le port 8180 répond
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8180"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks: [ffw-net]
+
+  # ------------------------------------------------------------------ Spring Cloud
+  config-server:
+    build: ./config-server
+    image: ffw/config-server:1.0
+    container_name: ffw-config-server
+    restart: unless-stopped
+    environment:
+      CONFIG_REPO_PATH: file:/config-repo
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config-repo:/config-repo:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8888' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [ffw-net]
+
+  eureka:
+    build: ./discovery-server
+    image: ffw/discovery-server:1.0
+    container_name: ffw-eureka
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8761' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [ffw-net]
+
+  api-gateway:
+    build: ./api-gateway
+    image: ffw/api-gateway:1.0
+    container_name: ffw-api-gateway
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+    ports:
+      - "8080:8080"
+    depends_on: *attend-infra
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  # ------------------------------------------------------------------ microservices
+  user-service:                          # service commun (profils Keycloak, unités, zones)
+    build: ./microservices/user-service
+    image: ffw/user-service:1.0
+    container_name: ffw-user-service
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "8081:8081"
+    depends_on:
+      <<: *attend-infra
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8081' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  foret-service:
+    build: ./microservices/foret-service
+    image: ffw/foret-service:1.0
+    container_name: ffw-foret-service
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "8092:8082"
+    depends_on:
+      <<: *attend-infra
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8082' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  ms-signalement:
+    build: ./microservices/ms-signalement
+    image: ffw/ms-signalement:1.0
+    container_name: ffw-ms-signalement
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      MONGO_URI: mongodb://mongo-signalement:27017/signalement_db
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "8083:8083"
+    depends_on:
+      <<: *attend-infra
+      mongo-signalement:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8083' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  ms-risque:
+    build: ./microservices/ms-risque
+    image: ffw/ms-risque:1.0
+    container_name: ffw-ms-risque
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      DB_URL: jdbc:mysql://mysql:3306/risque_db?createDatabaseIfNotExist=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "8084:8084"
+    depends_on:
+      <<: *attend-infra
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8084' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  ressources-service:
+    build: ./microservices/ressources-service
+    image: ffw/ressources-service:1.0
+    container_name: ffw-ressources-service
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "8085:8085"
+    depends_on:
+      <<: *attend-infra
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8085' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  coordination-crise:
+    build: ./microservices/ms-coordination-crise
+    image: ffw/ms-coordination-crise:1.0
+    container_name: ffw-coordination-crise
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      SERVICES_CLIENT_SECRET: ${SERVICES_CLIENT_SECRET:-ffw-services-secret}
+    ports:
+      - "8086:8086"
+    depends_on:
+      <<: *attend-infra
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8086' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+  restauration-service:
+    build: ./microservices/restauration-service
+    image: ffw/restauration-service:1.0
+    container_name: ffw-restauration-service
+    restart: unless-stopped
+    environment:
+      <<: *spring-commun
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-ffw}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-ffw}
+      DB_HOST: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "8087:8087"
+    depends_on:
+      <<: *attend-infra
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8087' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    networks: [ffw-net]
+
+volumes:
+  mysql-data:
+  postgres-data:
+  mongo-signalement-data:
+  rabbitmq-data:
+
+networks:
+  ffw-net:
+    driver: bridge

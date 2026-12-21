@@ -30,7 +30,7 @@ public final class Dtos {
     }
 
     /**
-     * POST /api/ressources/reservations, appelé par Coordination de crise.
+     * POST /api/ressources/reservations, appelé par Coordination de crise (OpenFeign).
      * Exemple : {"incidentId":5, "type":"CAMION_CITERNE", "nombre":2, "lat":36.42, "lng":10.08}
      */
     public record ReservationRequest(

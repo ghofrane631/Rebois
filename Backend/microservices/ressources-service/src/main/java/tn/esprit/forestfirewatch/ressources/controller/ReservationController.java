@@ -12,7 +12,7 @@ import tn.esprit.forestfirewatch.ressources.service.ReservationService;
 
 import java.util.List;
 
-/** Réservation des moyens pour un incident (appelé par Coordination de crise). */
+/** Endpoints appelés par Coordination de crise (OpenFeign). */
 @RestController
 @RequestMapping("/api/ressources/reservations")
 @Tag(name = "Réservations", description = "Réservation et libération des moyens pour un incident")
@@ -27,7 +27,7 @@ public class ReservationController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Réserver les moyens les plus proches du feu",
-            description = "201 ; 400 requête invalide ; 409 AUCUN_MOYEN_DISPONIBLE")
+            description = "201 ; 400 requête invalide ; 409 AUCUN_MOYEN_DISPONIBLE (MoyensInsuffisants publié)")
     public ReservationResultat reserver(@Valid @RequestBody ReservationRequest req) {
         return reservationService.reserver(req);
     }
