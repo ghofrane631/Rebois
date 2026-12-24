@@ -13,6 +13,8 @@ import org.springframework.test.context.TestPropertySource;
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
         "eureka.client.enabled=false",
+        "spring.rabbitmq.listener.simple.auto-startup=false",
+        "spring.cloud.config.enabled=false",
         "spring.cloud.discovery.enabled=false"
 })
 class ForetServiceApplicationTests {

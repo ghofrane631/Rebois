@@ -22,6 +22,7 @@ public class DataInitializer {
     private final DelegationRepository delegationRepository;
 
     @Bean
+    @org.springframework.core.annotation.Order(1)
     CommandLineRunner initData() {
         return args -> {
             if (regionRepository.count() > 0) {

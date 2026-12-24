@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -35,4 +36,13 @@ public interface ZoneForestiereRepository extends JpaRepository<ZoneForestiere, 
             @Param("regionId") Long regionId,
             Pageable pageable
     );
+
+    @Query("""
+        SELECT z FROM ZoneForestiere z
+        WHERE z.type = com.reboistn.foretservice.entity.TypeZone.FORET
+          AND z.statut = com.reboistn.foretservice.entity.StatutZone.ACTIVE
+          AND (:gouvernorat IS NULL OR z.delegation.region.gouvernorat = :gouvernorat)
+        ORDER BY z.nom
+    """)
+    List<ZoneForestiere> findForets(@Param("gouvernorat") String gouvernorat);
 }
