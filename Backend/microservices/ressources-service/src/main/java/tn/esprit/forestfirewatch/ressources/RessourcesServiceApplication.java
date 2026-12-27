@@ -2,6 +2,7 @@ package tn.esprit.forestfirewatch.ressources;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
@@ -10,6 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * leur réservation, leur pré-positionnement et leur libération.
  */
 @SpringBootApplication
+@EnableFeignClients
 @EnableScheduling
 public class RessourcesServiceApplication {
 

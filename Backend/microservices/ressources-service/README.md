@@ -42,7 +42,9 @@ POST /api/ressources/reservations
 
 **Synchrone (OpenFeign)**
 - **Appelé par** Coordination de crise, pour réserver des moyens.
-- N'appelle aucun service : en urgence, la réservation répond sans dépendre de personne.
+- Appelle User (`GET /api/unites/{id}`) quand on recense un moyen, pour vérifier que la caserne existe
+  (404 si elle est inconnue, 503 si User est en panne).
+- La réservation, elle, n'appelle personne : en urgence, elle répond sans dépendre d'un autre service.
 - **Si Ressources est en panne**, Coordination de crise passe l'incident en `MOYENS_A_AFFECTER`.
 
 **Asynchrone (RabbitMQ, exchange `forestfire.events`)**
