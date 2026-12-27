@@ -56,6 +56,12 @@
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
 
+        <!-- Communication synchrone : OpenFeign (appel à User) -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
         <!-- Spring Cloud : Eureka + Config Server -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>

@@ -26,7 +26,8 @@ public class RessourceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Recenser un moyen (ADMIN)", description = "201, 400")
+    @Operation(summary = "Recenser un moyen (ADMIN) : vérifie la caserne auprès de User (OpenFeign)",
+            description = "201, 400, 404 caserne inconnue, 503 User indisponible")
     public RessourceResponse recenser(@Valid @RequestBody RessourceRequest req) {
         return RessourceResponse.of(ressourceService.recenser(req));
     }

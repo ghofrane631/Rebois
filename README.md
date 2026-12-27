@@ -320,7 +320,7 @@ Lutte et alertes ne sont pas deux métiers : ce sont deux actions sur le **même
 
 | Méthode | Route | Description | Codes |
 |:-:|---|---|:-:|
-| `POST` | `/api/ressources` | Recenser un moyen | 201 · 400 |
+| `POST` | `/api/ressources` | Recenser un moyen | 201 · 400 · 404 · 503 |
 | `GET` | `/api/ressources?gouvernorat=&statut=` | Moyens par zone et statut | 200 |
 | `GET` | `/api/ressources/{id}` | Détail d'un moyen | 200 · 404 |
 | `PATCH` | `/api/ressources/{id}/statut` | Maintenance ou retour | 200 · 404 · 409 |
@@ -336,7 +336,7 @@ POST /api/ressources/reservations
 → 409 {"error":"AUCUN_MOYEN_DISPONIBLE", "message":"Demandés : 2 CAMION_CITERNE, disponibles : 1"}
 ```
 
-🔁 **Appelé par :** Coordination de crise. N'appelle aucun service, pour répondre vite en urgence.
+🔁 **Appelé par :** Coordination de crise. **Appelle :** User, pour vérifier la caserne quand on recense un moyen (**repli :** 503). La réservation n'appelle personne, pour répondre vite en urgence.
 **Si Ressources est en panne :** l'incident passe en `MOYENS_A_AFFECTER`, et les événements attendent dans RabbitMQ.
 📤 **Publie :** `MoyensInsuffisants` · 📥 **Consomme :** `NiveauRisqueChange` (pré-positionnement en EXTRÊME), `InterventionTerminee` (libération)
 </details>
@@ -379,6 +379,7 @@ flowchart LR
     C["🚨 Coordination<br/>de crise"] -->|position du feu| S
     C -->|réserver des moyens| RS["🚒 Ressources"]
     C -->|destinataires de la zone| U["👤 User"]
+    RS -->|caserne existante ?| U
 ```
 
 | Appelant → Appelé | Pourquoi synchrone | 🛟 Repli si l'appelé est en panne |
@@ -389,6 +390,7 @@ flowchart LR
 | Coordination → Signalement | Position et intensité du feu | Réessai |
 | Coordination → Ressources | Savoir **tout de suite** quels camions partent | Incident en `MOYENS_A_AFFECTER` |
 | Coordination → User | Qui prévenir dans la zone | Seuls les abonnés locaux sont prévenus |
+| Ressources → User | Un moyen doit appartenir à une caserne existante | 503 |
 
 ### 📨 Événements asynchrones (RabbitMQ)
 
