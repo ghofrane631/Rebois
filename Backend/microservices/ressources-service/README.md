@@ -42,7 +42,9 @@ POST /api/ressources/reservations
 
 **Synchrone (OpenFeign)**
 - **Appelé par** Coordination de crise, pour réserver des moyens.
-- N'appelle aucun service : en urgence, la réservation répond sans dépendre de personne.
+- Appelle User (`GET /api/unites/{id}`) quand on recense un moyen, pour vérifier que la caserne existe
+  (404 si elle est inconnue, 503 si User est en panne).
+- La réservation, elle, n'appelle personne : en urgence, elle répond sans dépendre d'un autre service.
 - **Si Ressources est en panne**, Coordination de crise passe l'incident en `MOYENS_A_AFFECTER`.
 
 **Asynchrone (RabbitMQ, exchange `forestfire.events`)**
@@ -61,8 +63,9 @@ POST /api/ressources/reservations
 
 ## Lancer le service dans IntelliJ
 
-La configuration est centralisée : `application.yml` ne contient que le nom du service et l'adresse du
-config-server. Tout le reste (port, MySQL, RabbitMQ, Eureka, règles métier) est dans `config-repo/ressources-service.yml`.
+La configuration est centralisée, comme dans le cours : `application.properties` ne contient que le nom du service et
+l'adresse du config-server. Tout le reste (port, MySQL, RabbitMQ, Eureka, règles métier) est dans
+`config-server/src/main/resources/config/ressources-service.properties`.
 
 **Ordre de démarrage :**
 1. MySQL (XAMPP : `root` sans mot de passe). La base `ressources_db` est créée automatiquement.
@@ -72,7 +75,7 @@ config-server. Tout le reste (port, MySQL, RabbitMQ, Eureka, règles métier) es
 5. `api-gateway`.
 
 **Vérifier :**
-- http://localhost:8888/ressources-service/default affiche la configuration lue dans config-repo ;
+- http://localhost:8888/ressources-service/default affiche la configuration lue dans config-server/src/main/resources/config/ ;
 - http://localhost:8761 montre `RESSOURCES-SERVICE` en UP ;
 - http://localhost:8085/swagger-ui.html affiche l'API.
 

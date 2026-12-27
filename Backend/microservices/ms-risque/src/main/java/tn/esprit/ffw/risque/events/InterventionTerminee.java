@@ -1,8 +1,8 @@
 package tn.esprit.ffw.risque.events;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.time.LocalDateTime;
 
-/** Événement CONSOMMÉ par ms-risque. eventId (UUID) sert à l'idempotence. */
+/** Événement CONSOMMÉ par ms-risque (publié par Coordination, clé intervention.terminee). */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record InterventionTerminee(String eventId, Long feuId, Long secteurId) { }
+public record InterventionTerminee(String eventId, @JsonAlias("feuId") String signalementId, Long secteurId) { }

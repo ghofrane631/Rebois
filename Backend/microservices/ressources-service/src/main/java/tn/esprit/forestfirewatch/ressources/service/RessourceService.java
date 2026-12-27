@@ -1,7 +1,12 @@
 package tn.esprit.forestfirewatch.ressources.service;
 
+import feign.FeignException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.forestfirewatch.ressources.client.UserClient;
 import tn.esprit.forestfirewatch.ressources.dto.Dtos.RessourceRequest;
 import tn.esprit.forestfirewatch.ressources.entity.Ressource;
 import tn.esprit.forestfirewatch.ressources.entity.StatutRessource;
@@ -14,16 +19,35 @@ import java.util.List;
 @Service
 public class RessourceService {
 
-    private final RessourceRepository ressourceRepository;
+    private static final Logger log = LoggerFactory.getLogger(RessourceService.class);
 
-    public RessourceService(RessourceRepository ressourceRepository) {
+    private final RessourceRepository ressourceRepository;
+    private final UserClient userClient;
+
+    public RessourceService(RessourceRepository ressourceRepository, UserClient userClient) {
         this.ressourceRepository = ressourceRepository;
+        this.userClient = userClient;
     }
 
-    @Transactional
+    /** Règle : un moyen est toujours rattaché à une caserne qui existe dans le service User. */
     public Ressource recenser(RessourceRequest req) {
+        verifierCaserne(req.uniteId());
         return ressourceRepository.save(new Ressource(req.type(), req.uniteId(), req.gouvernorat(),
                 req.latitude(), req.longitude()));
+    }
+
+    /** Appel synchrone (OpenFeign) à User : caserne inconnue -> 404, User en panne -> 503. */
+    private void verifierCaserne(Long uniteId) {
+        try {
+            UserClient.UniteDto caserne = userClient.unite(uniteId);
+            log.info("Caserne vérifiée auprès de User (OpenFeign) : {}", caserne);
+        } catch (FeignException.NotFound e) {
+            throw ApiException.notFound("CASERNE_INCONNUE", "Aucune caserne avec l'id " + uniteId);
+        } catch (FeignException e) {
+            log.warn("Service User indisponible : {}", e.getMessage());
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "USER_INDISPONIBLE",
+                    "Impossible de vérifier la caserne, réessayer plus tard");
+        }
     }
 
     @Transactional(readOnly = true)

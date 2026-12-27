@@ -11,15 +11,20 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Topologie RabbitMQ du service Ressources.
  *
- *  forestfire.events (topic)  --NiveauRisqueChange-->   ressources.niveau-risque-change
- *                             --InterventionTerminee--> ressources.intervention-terminee
+ *  ffw.events (topic)  --risque.niveau.change-->   ressources.niveau-risque-change
+ *                      --intervention.terminee--> ressources.intervention-terminee
  *  Après 3 essais ratés, le message part dans ressources.dlq (dead-letter queue).
  */
 @Configuration
 public class RabbitConfig {
 
-    public static final String EXCHANGE = "forestfire.events";
-    public static final String DLX = "forestfire.dlx";
+    public static final String EXCHANGE = "ffw.events";
+    public static final String DLX = "ffw.events.dlx";
+
+    /** Clés de routage communes à tous les services. */
+    public static final String RK_NIVEAU_RISQUE = "risque.niveau.change";
+    public static final String RK_INTERVENTION_TERMINEE = "intervention.terminee";
+    public static final String RK_MOYENS_INSUFFISANTS = "moyens.insuffisants";
 
     public static final String Q_NIVEAU_RISQUE = "ressources.niveau-risque-change";
     public static final String Q_INTERVENTION_TERMINEE = "ressources.intervention-terminee";
@@ -54,12 +59,12 @@ public class RabbitConfig {
 
     @Bean
     Binding bindNiveauRisque() {
-        return BindingBuilder.bind(niveauRisqueQueue()).to(evenementsExchange()).with("NiveauRisqueChange");
+        return BindingBuilder.bind(niveauRisqueQueue()).to(evenementsExchange()).with(RK_NIVEAU_RISQUE);
     }
 
     @Bean
     Binding bindInterventionTerminee() {
-        return BindingBuilder.bind(interventionTermineeQueue()).to(evenementsExchange()).with("InterventionTerminee");
+        return BindingBuilder.bind(interventionTermineeQueue()).to(evenementsExchange()).with(RK_INTERVENTION_TERMINEE);
     }
 
     @Bean

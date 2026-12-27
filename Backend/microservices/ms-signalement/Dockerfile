@@ -1,19 +1,24 @@
+# =====================================================================
+#  ms-signalement - image Docker (Spring Boot, Java 17)
+#  Construction en deux étapes (multi-stage build), comme dans l'atelier Docker :
+#    1. "build"   : Maven + JDK compilent le projet et produisent le .jar
+#    2. "runtime" : un JRE seul exécute ce .jar
+# =====================================================================
+
+# ---------- Étape 1 : compiler avec Maven ----------
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
+# Le pom.xml d'abord : la couche des dépendances reste en cache tant qu'il ne change pas
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY src ./src
 RUN mvn -q -B package -DskipTests
 
+# ---------- Étape 2 : exécuter avec un JRE seul ----------
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-RUN apt-get update \
- && apt-get install -y --no-install-recommends curl \
- && rm -rf /var/lib/apt/lists/* \
- && groupadd --system app && useradd --system --gid app app
 COPY --from=build /app/target/*.jar app.jar
-USER app
+# Limite la mémoire de la JVM : une dizaine de conteneurs Java tournent sur le même poste
+ENV JAVA_TOOL_OPTIONS="-Xmx256m"
 EXPOSE 8083
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD curl -fsS http://localhost:8083/actuator/health || exit 1
-ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

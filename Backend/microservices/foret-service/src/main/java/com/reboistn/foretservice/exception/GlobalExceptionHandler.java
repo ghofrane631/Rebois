@@ -48,6 +48,14 @@ public class GlobalExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(ServiceIndisponibleException.class)
+    public ResponseEntity<ErrorResponse> handleIndisponible(
+            ServiceIndisponibleException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ErrorResponse(
+                LocalDateTime.now(), 503, "Service Unavailable", ex.getMessage(), req.getRequestURI()
+        ));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorResponse> handleValidation(
             MethodArgumentNotValidException ex, HttpServletRequest req) {

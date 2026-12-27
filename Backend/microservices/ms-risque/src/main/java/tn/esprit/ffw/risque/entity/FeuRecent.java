@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Table(name = "feu_recent", indexes = @Index(name = "idx_feu_secteur", columnList = "secteurId,dateConfirmation"))
 @Getter @Setter @NoArgsConstructor
 public class FeuRecent {
-    @Id private Long feuId;
+    @Id private String feuId;   // identifiant du signalement (id Mongo)
     @Column(nullable = false) private Long secteurId;
     @Column(nullable = false) private LocalDateTime dateConfirmation;
     private boolean eteint;

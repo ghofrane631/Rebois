@@ -38,7 +38,7 @@ public class RisqueService {
     // =====================================================================
     public ReleveResponse enregistrerReleve(ReleveRequest req, String garde) {
         // 1) Appel synchrone HORS transaction : 404 -> SecteurIntrouvable, panne -> 503
-        foretClient.getSecteur(req.secteurId());
+        SecteurDto secteur = foretClient.getSecteur(req.secteurId());
 
         // 2) Transaction locale : relevé + indice + historique (+ événement après commit)
         return tx.execute(status -> {
@@ -53,6 +53,7 @@ public class RisqueService {
             releveRepo.save(r);
 
             IndiceSecteur idx = indiceOuNouveau(req.secteurId());
+            memoriserLocalisation(idx, secteur.gouvernorat(), secteur.latitude(), secteur.longitude());
             idx.setScoreMeteo(calcul.scoreMeteo(r.getTemperature(), r.getHumidite(), r.getVent(), r.getJoursSansPluie()));
             recalculer(idx, "RELEVE_METEO");
 
@@ -72,6 +73,7 @@ public class RisqueService {
             idx.setIndice(0);
             idx.setNiveau(NiveauRisque.FAIBLE);
             idx.setMajLe(LocalDateTime.now());
+            memoriserLocalisation(idx, e.gouvernorat(), e.latitude(), e.longitude());
             indiceRepo.save(idx);
         }
     }
@@ -79,10 +81,10 @@ public class RisqueService {
     @Transactional
     public void traiter(FeuConfirme e) {
         if (dejaTraite(e.eventId(), "FeuConfirme")) return;
-        FeuRecent f = feuRepo.findById(e.feuId()).orElseGet(FeuRecent::new);
-        f.setFeuId(e.feuId());
+        FeuRecent f = feuRepo.findById(e.signalementId()).orElseGet(FeuRecent::new);
+        f.setFeuId(e.signalementId());
         f.setSecteurId(e.secteurId());
-        f.setDateConfirmation(e.dateConfirmation() != null ? e.dateConfirmation() : LocalDateTime.now());
+        f.setDateConfirmation(e.occurredAt() != null ? LocalDateTime.ofInstant(e.occurredAt(), java.time.ZoneId.systemDefault()) : LocalDateTime.now());
         f.setEteint(false);
         feuRepo.save(f);
         recalculer(indiceOuNouveau(e.secteurId()), "FEU_CONFIRME");
@@ -91,7 +93,7 @@ public class RisqueService {
     @Transactional
     public void traiter(InterventionTerminee e) {
         if (dejaTraite(e.eventId(), "InterventionTerminee")) return;
-        feuRepo.findById(e.feuId()).ifPresent(f -> { f.setEteint(true); feuRepo.save(f); });
+        feuRepo.findById(e.signalementId()).ifPresent(f -> { f.setEteint(true); feuRepo.save(f); });
         recalculer(indiceOuNouveau(e.secteurId()), "INTERVENTION_TERMINEE");
     }
 
@@ -192,8 +194,15 @@ public class RisqueService {
             log.info("Secteur {} : {} -> {} (indice {}, cause {})", idx.getSecteurId(), ancien, nouveau, idx.getIndice(), cause);
             // Publié vers RabbitMQ uniquement APRÈS commit (voir NiveauRisquePublisher)
             publisher.publishEvent(new NiveauRisqueChange(UUID.randomUUID().toString(), idx.getSecteurId(),
+                    idx.getGouvernorat(), idx.getLatitude(), idx.getLongitude(),
                     ancien, nouveau, idx.getIndice(), cause, LocalDateTime.now()));
         }
+    }
+
+    private void memoriserLocalisation(IndiceSecteur idx, String gouvernorat, Double lat, Double lng) {
+        if (gouvernorat != null) idx.setGouvernorat(gouvernorat);
+        if (lat != null) idx.setLatitude(lat);
+        if (lng != null) idx.setLongitude(lng);
     }
 
     NiveauRisque niveauPour(int indice) {

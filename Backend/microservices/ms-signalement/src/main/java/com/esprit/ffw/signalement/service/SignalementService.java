@@ -131,6 +131,7 @@ public class SignalementService {
         return foret.localiser(s.getPosition().getY(), s.getPosition().getX())
                 .map(sec -> {
                     s.setSecteurId(sec.id());
+                    s.setGouvernorat(sec.gouvernorat());
                     return true;
                 })
                 .orElse(false);

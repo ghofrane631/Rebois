@@ -16,5 +16,8 @@ public class IndiceSecteur {
     @Enumerated(EnumType.STRING) @Column(nullable = false)
     private NiveauRisque niveau = NiveauRisque.FAIBLE;
     private LocalDateTime majLe;
+    private String gouvernorat;      // renseigné depuis Forêt, repris dans NiveauRisqueChange
+    private Double latitude;
+    private Double longitude;
     @Version private Long version;
 }

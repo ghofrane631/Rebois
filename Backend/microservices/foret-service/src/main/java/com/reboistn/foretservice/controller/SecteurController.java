@@ -2,10 +2,12 @@ package com.reboistn.foretservice.controller;
 
 import com.reboistn.foretservice.dto.request.PointRequest;
 import com.reboistn.foretservice.dto.request.SecteurRequest;
+import com.reboistn.foretservice.dto.response.FeuxSecteurResponse;
 import com.reboistn.foretservice.dto.response.PointResponse;
 import com.reboistn.foretservice.dto.response.SecteurResponse;
 import com.reboistn.foretservice.dto.response.VegetationResponse;
 import com.reboistn.foretservice.entity.EtatSecteur;
+import com.reboistn.foretservice.service.FeuxSecteurService;
 import com.reboistn.foretservice.service.SecteurService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -27,6 +29,7 @@ import java.util.List;
 public class SecteurController {
 
     private final SecteurService secteurService;
+    private final FeuxSecteurService feuxSecteurService;
 
     @PostMapping
     @Operation(summary = "Créer un secteur")
@@ -81,6 +84,17 @@ public class SecteurController {
     })
     public VegetationResponse vegetation(@PathVariable Long id) {
         return secteurService.vegetation(id);
+    }
+
+    @GetMapping("/{id}/feux")
+    @Operation(summary = "Feux en cours dans un secteur (lus dans Signalement avec OpenFeign)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Feux confirmés en cours"),
+            @ApiResponse(responseCode = "404", description = "Secteur introuvable"),
+            @ApiResponse(responseCode = "503", description = "Service Signalement indisponible")
+    })
+    public FeuxSecteurResponse feux(@PathVariable Long id) {
+        return feuxSecteurService.feuxEnCours(id);
     }
 
     @GetMapping("/{id}/points")

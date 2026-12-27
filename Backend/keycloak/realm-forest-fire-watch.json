@@ -16,11 +16,13 @@
     "realm": [
       { "name": "ADMIN", "description": "Administrateur de la plateforme" },
       { "name": "GARDE", "description": "Garde forestier : confirme les feux" },
-      { "name": "BENEVOLE", "description": "Bénévole : signale les feux" }
+      { "name": "BENEVOLE", "description": "Bénévole : signale les feux" },
+      { "name": "PROTECTION_CIVILE", "description": "Protection civile : suit les incidents et réserve les moyens" }
     ]
   },
   "users": [
     {
+      "id": "a0000000-0000-4000-8000-000000000001",
       "username": "admin",
       "enabled": true,
       "email": "admin@ffw.tn",
@@ -31,6 +33,7 @@
       "realmRoles": ["ADMIN"]
     },
     {
+      "id": "a0000000-0000-4000-8000-000000000002",
       "username": "garde",
       "enabled": true,
       "email": "garde@ffw.tn",
@@ -41,6 +44,7 @@
       "realmRoles": ["GARDE"]
     },
     {
+      "id": "a0000000-0000-4000-8000-000000000003",
       "username": "benevole",
       "enabled": true,
       "email": "benevole@ffw.tn",
@@ -49,6 +53,24 @@
       "lastName": "Demo",
       "credentials": [{ "type": "password", "value": "benevole", "temporary": false }],
       "realmRoles": ["BENEVOLE"]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "username": "protection",
+      "enabled": true,
+      "email": "protection@ffw.tn",
+      "emailVerified": true,
+      "firstName": "Protection",
+      "lastName": "Civile",
+      "credentials": [{ "type": "password", "value": "protection", "temporary": false }],
+      "realmRoles": ["PROTECTION_CIVILE"]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000005",
+      "username": "service-account-ffw-services",
+      "enabled": true,
+      "serviceAccountClientId": "ffw-services",
+      "realmRoles": ["PROTECTION_CIVILE"]
     }
   ],
   "clients": [
@@ -67,6 +89,18 @@
       "attributes": {
         "pkce.code.challenge.method": "S256"
       }
+    },
+    {
+      "clientId": "ffw-services",
+      "name": "Forest Fire Watch services",
+      "description": "Appels de service à service sans utilisateur (événements RabbitMQ), client credentials",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "ffw-services-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
     }
   ]
 }

@@ -7,16 +7,19 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tn.esprit.ffw.risque.messaging.RabbitNames;
 
+/** Une file par événement consommé, liée à l'exchange commun ffw.events. Échec après 3 essais : risque.dlq. */
 @Configuration
 public class RabbitConfig {
 
+    private static final String DLQ = "risque.dlq";
+
     @Bean TopicExchange ffwExchange() { return new TopicExchange(RabbitNames.EXCHANGE, true, false); }
-    @Bean FanoutExchange dlx() { return new FanoutExchange(RabbitNames.DLX, true, false); }
-    @Bean Queue dlq() { return QueueBuilder.durable("risque.dlq").build(); }
-    @Bean Binding dlqBinding() { return BindingBuilder.bind(dlq()).to(dlx()); }
+    @Bean DirectExchange dlx() { return new DirectExchange(RabbitNames.DLX, true, false); }
+    @Bean Queue dlq() { return QueueBuilder.durable(DLQ).build(); }
+    @Bean Binding dlqBinding() { return BindingBuilder.bind(dlq()).to(dlx()).with(DLQ); }
 
     private Queue file(String nom) {
-        return QueueBuilder.durable(nom).withArgument("x-dead-letter-exchange", RabbitNames.DLX).build();
+        return QueueBuilder.durable(nom).deadLetterExchange(RabbitNames.DLX).deadLetterRoutingKey(DLQ).build();
     }
 
     @Bean Queue qSecteurCree() { return file(RabbitNames.Q_SECTEUR_CREE); }
@@ -29,5 +32,6 @@ public class RabbitConfig {
     @Bean Binding b3() { return BindingBuilder.bind(qInterventionTerminee()).to(ffwExchange()).with(RabbitNames.RK_INTERVENTION_TERMINEE); }
     @Bean Binding b4() { return BindingBuilder.bind(qZoneRestauree()).to(ffwExchange()).with(RabbitNames.RK_ZONE_RESTAUREE); }
 
-    @Bean MessageConverter jsonConverter() { return new Jackson2JsonMessageConverter(); }
+    /** Les événements circulent en JSON. */
+    @Bean MessageConverter jsonMessageConverter() { return new Jackson2JsonMessageConverter(); }
 }
