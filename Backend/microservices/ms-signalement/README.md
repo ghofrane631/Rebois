@@ -147,7 +147,7 @@ mvn test
 ## 6. Configuration
 
 `application.properties` contient les valeurs de développement. La configuration centralisée est dans
-`Backend/config-repo/signalement.yml`, servie par le Config Server (profil `native`).
+`Backend/config-server/src/main/resources/config/signalement.properties`, servie par le Config Server (profil `native`).
 
 La documentation OpenAPI est générée automatiquement :
 - Swagger UI : `http://localhost:8083/swagger-ui.html`
@@ -170,9 +170,9 @@ La documentation OpenAPI est générée automatiquement :
 
 - **Gateway** (Thouraya) : ajouter la route
   `/api/signalements/** → lb://SIGNALEMENT` (le dossier impose un accès via la Gateway).
-- **Config Server** : `Backend/config-server` (profil natif sur `Backend/config-repo`).
+- **Config Server** : `Backend/config-server` (profil natif sur `src/main/resources/config/`).
   `CONFIG_PROFILE=git` + `CONFIG_GIT_URI` pour lire le dépôt GitHub.
-- **Eureka** : `Backend/eureka` (port 8761, `@EnableEurekaServer`).
+- **Eureka** : `Backend/discovery-server` (port 8761, `@EnableEurekaServer`).
 - **Keycloak** : realm `forest-fire-watch` importé automatiquement par Compose.
 
 > Le dossier technique S4 fourni décrit ReboisTN (reboisement) et non la surveillance des feux.

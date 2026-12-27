@@ -3,6 +3,7 @@ package com.esprit.ffw.signalement.config;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Declarables;
+import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
@@ -24,7 +25,7 @@ public class RabbitConfig {
     @Bean
     Declarables signalementDeclarables() {
         TopicExchange exchange = new TopicExchange(EXCHANGE, true, false);
-        TopicExchange deadLetterExchange = new TopicExchange(DLX, true, false);
+        DirectExchange deadLetterExchange = new DirectExchange(DLX, true, false);
 
         Queue interventionQueue = QueueBuilder.durable(QUEUE_INTERVENTION)
                 .deadLetterExchange(DLX)
