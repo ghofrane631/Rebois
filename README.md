@@ -224,9 +224,10 @@ flowchart TB
 | `GET` | `/api/secteurs/{id}` | Détail d'un secteur | 200 · 404 |
 | `GET` | `/api/secteurs/localiser?lat=&lng=` | Secteur d'une position GPS | 200 · 404 |
 | `GET` | `/api/secteurs/{id}/points` | Tours de guet, points d'eau | 200 · 404 |
+| `GET` | `/api/secteurs/{id}/feux` | Feux en cours (Signalement, OpenFeign) | 200 · 404 · 503 |
 | `GET` | `/api/secteurs?etat=BRULE` | Secteurs par état | 200 · 400 |
 
-🔁 **Appelé par :** Signalement, Risque, Restauration · N'appelle aucun service.
+🔁 **Appelé par :** Signalement, Risque, Restauration · **Appelle :** Signalement, pour les feux en cours d'un secteur (**repli :** 503).
 📤 **Publie :** `SecteurCree` · 📥 **Consomme :** `InterventionTerminee` (secteur → BRULE), `ZoneRestauree` (secteur → INTACT)
 </details>
 
@@ -380,6 +381,7 @@ flowchart LR
     C -->|réserver des moyens| RS["🚒 Ressources"]
     C -->|destinataires de la zone| U["👤 User"]
     RS -->|caserne existante ?| U
+    F -->|feux en cours| S
 ```
 
 | Appelant → Appelé | Pourquoi synchrone | 🛟 Repli si l'appelé est en panne |
@@ -391,6 +393,7 @@ flowchart LR
 | Coordination → Ressources | Savoir **tout de suite** quels camions partent | Incident en `MOYENS_A_AFFECTER` |
 | Coordination → User | Qui prévenir dans la zone | Seuls les abonnés locaux sont prévenus |
 | Ressources → User | Un moyen doit appartenir à une caserne existante | 503 |
+| Forêt → Signalement | Afficher les feux en cours d'un secteur | 503 |
 
 ### 📨 Événements asynchrones (RabbitMQ)
 

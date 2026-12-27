@@ -77,6 +77,12 @@
             <version>${springdoc.version}</version>
         </dependency>
 
+        <!-- OpenFeign : appel synchrone vers Signalement -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
         <!-- Eureka Client -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
