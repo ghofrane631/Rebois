@@ -3,6 +3,8 @@ package tn.reboistn.coordination.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import tn.reboistn.coordination.entity.AlerteEmise;
 import tn.reboistn.coordination.entity.Escalade;
@@ -18,12 +20,15 @@ public class AlerteController {
 
     private final AlerteService alerteService;
 
-    /** TODO S8 : l'identifiant viendra du jeton Keycloak au lieu de l'en-tête X-User-Id. */
+    /**
+     * L'utilisateur est celui du jeton Keycloak : le "sub" est son keycloakId, le meme identifiant
+     * que celui enregistre sur ses alertes (user-service et evenement UtilisateurCree).
+     */
     @GetMapping("/me")
-    @Operation(summary = "Mes alertes", description = "200, 400 sans en-tête X-User-Id")
-    public List<AlerteEmise> mesAlertes(@RequestHeader("X-User-Id") String userId,
+    @Operation(summary = "Mes alertes", description = "200, 401 sans jeton")
+    public List<AlerteEmise> mesAlertes(@AuthenticationPrincipal Jwt jwt,
                                         @RequestParam(required = false) Boolean lue) {
-        return alerteService.mesAlertes(userId, lue);
+        return alerteService.mesAlertes(jwt.getSubject(), lue);
     }
 
     @PatchMapping("/{id}/lue")

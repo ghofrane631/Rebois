@@ -42,6 +42,8 @@ mvn spring-boot:run
 | `CONFIG_SERVER_URL` | `http://localhost:8888` | Config Server de l'équipe (à démarrer avant le service) |
 | `RABBIT_HOST` | `localhost` | serveur RabbitMQ |
 | `EVENTS_EXCHANGE` | `ffw.events` | exchange commun des événements |
+| `KEYCLOAK_URL` | `http://localhost:8180` | Keycloak (realm `forest-fire-watch`) : clés de vérification des jetons |
+| `SERVICES_CLIENT_ID` / `SERVICES_CLIENT_SECRET` | `ffw-services` / valeur locale de dev | client Keycloak utilisé pour les appels entre services |
 | `RABBIT_HEALTH` | `false` | inclure RabbitMQ dans `/actuator/health` (à activer quand RabbitMQ tourne) |
 | `RESSOURCES_SERVICE` / `SIGNALEMENT_SERVICE` / `USER_SERVICE` | `ressources-service` / `signalement` / `user-service` | noms Eureka des services appelés |
 
@@ -75,7 +77,7 @@ Statuts : `OUVERT` → `EN_COURS` (ou `MOYENS_A_AFFECTER`) → `MAITRISE` → `C
 | PATCH | `/api/incidents/{id}/statut` | Changer le statut (sauf CLOS) | 200, 400, 404, 409 |
 | PUT | `/api/incidents/{id}/bilan` | Enregistrer le bilan et clore | 200, 400, 404, 409 |
 | GET | `/api/incidents/{id}/alertes` | Alertes d'un incident | 200, 404 |
-| GET | `/api/alertes/me?lue=` | Mes alertes (en-tête `X-User-Id`) | 200, 400 |
+| GET | `/api/alertes/me?lue=` | Mes alertes (utilisateur du jeton) | 200, 401 |
 | PATCH | `/api/alertes/{id}/lue` | Accuser réception | 200, 404, 409 |
 | GET | `/api/alertes/{id}/escalades` | Escalades d'une alerte | 200, 404 |
 | GET | `/api/abonnements?userId=` | Lister les abonnements | 200 |
@@ -101,6 +103,29 @@ POST /api/incidents
  "latitude": 36.42, "longitude": 10.08}
 → 201 {"id": 1, "statut": "EN_COURS", ...}
 ```
+
+## Sécurité (Keycloak)
+
+Le service est un *resource server* OAuth2 : chaque requête doit porter un jeton JWT émis par Keycloak
+(realm `forest-fire-watch`). La Gateway vérifie déjà le jeton ; le service le revérifie lui-même
+(clés publiques lues sur `KEYCLOAK_URL`) et lit les rôles dans `realm_access.roles`
+(`GARDE` devient `ROLE_GARDE`, etc.). Sans jeton : **401** ; rôle insuffisant : **403**.
+
+| Routes | Accès |
+|---|---|
+| `/actuator/health/**`, `/actuator/info`, `/actuator/metrics/**`, Swagger | public |
+| `GET /api/incidents/**` | `GARDE`, `PROTECTION_CIVILE`, `ADMIN` |
+| `POST`, `PATCH`, `PUT` sur `/api/incidents/**` | `PROTECTION_CIVILE`, `ADMIN` |
+| `PUT /api/regles-escalade/{id}` | `ADMIN` |
+| autres routes (alertes, abonnements, règles) | tout utilisateur authentifié |
+
+- **Identité** : `GET /api/alertes/me` renvoie les alertes de l'utilisateur du jeton. Son `sub` est
+  le `keycloakId`, le même identifiant que celui reçu de user-service et de l'événement `UtilisateurCree`.
+- **Appels sortants** (Feign vers Ressources, Signalement, User) : le jeton de l'utilisateur est
+  transmis ; sans utilisateur (tâche planifiée, message RabbitMQ), le service obtient son propre jeton
+  auprès de Keycloak (client `ffw-services`, grant `client_credentials`).
+- Tests : `SecuriteCoordinationTest` (401 sans jeton, 403 avec un mauvais rôle, alertes limitées au
+  `sub` du jeton).
 
 ## Communication
 
@@ -155,4 +180,3 @@ mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8096"   # instanc
 ## Prochaines étapes
 
 - S7 : table outbox pour republier `InterventionTerminee` si RabbitMQ est indisponible
-- S8 : identité et rôles lus dans le jeton Keycloak (aujourd'hui en-tête `X-User-Id`)
