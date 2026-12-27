@@ -17,8 +17,14 @@ Il gère chaque incident de bout en bout : un feu confirmé ouvre un incident, q
 
 ## Lancement
 
-Prérequis : Java 17, Maven, MySQL sur le port 3306. Eureka (8761) et RabbitMQ (5672) sont
-optionnels en local : sans eux, le service démarre et applique ses comportements de repli.
+Prérequis : Java 17, Maven, MySQL sur le port 3306.
+
+La configuration du service (port, base, Eureka, RabbitMQ, Keycloak…) est centralisée dans
+`config-server/src/main/resources/config/coordination-crise.properties` : le fichier local
+`application.properties` ne contient que le nom du service et l'adresse du Config Server.
+Ordre de démarrage : **Config Server (8888)**, puis **Eureka (8761)**, puis ce service.
+RabbitMQ (5672) reste optionnel en local : sans lui, le service démarre et applique ses
+comportements de repli.
 
 ```bash
 # le mot de passe MySQL n'est jamais écrit dans le dépôt
@@ -33,7 +39,7 @@ mvn spring-boot:run
 | `DB_USER` | `root` | utilisateur MySQL |
 | `DB_PASSWORD` | vide | mot de passe MySQL |
 | `EUREKA_URL` | `http://localhost:8761/eureka` | annuaire Eureka |
-| `CONFIG_SERVER_URL` | `http://localhost:8888` | Config Server de l'équipe (optionnel) |
+| `CONFIG_SERVER_URL` | `http://localhost:8888` | Config Server de l'équipe (à démarrer avant le service) |
 | `RABBIT_HOST` | `localhost` | serveur RabbitMQ |
 | `EVENTS_EXCHANGE` | `ffw.events` | exchange commun des événements |
 | `RABBIT_HEALTH` | `false` | inclure RabbitMQ dans `/actuator/health` (à activer quand RabbitMQ tourne) |
@@ -46,7 +52,8 @@ docker build -t ms-coordination-crise .
 docker run -p 8086:8086 -e DB_HOST=host.docker.internal -e DB_PASSWORD=... -e EUREKA_URL=http://host.docker.internal:8761/eureka ms-coordination-crise
 ```
 
-Tests : `mvn test` (profil `test` : base H2 en mémoire, utilisée uniquement pour les tests).
+Tests : `mvn clean test` (profil `test`, fichier `src/test/resources/application-test.properties` :
+base H2 en mémoire, utilisée uniquement pour les tests ; Config Server, Eureka et RabbitMQ désactivés).
 
 ## Modèle
 
