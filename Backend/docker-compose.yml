@@ -4,7 +4,8 @@
 #    docker compose ps                # état et santé
 #    docker compose down              # arrêter (les données restent)  |  down -v : tout effacer
 #  Les mots de passe ont une valeur par défaut ; copier .env.example en .env pour les changer.
-#  Point d'entrée unique : http://localhost:8080 (Gateway). Eureka : http://localhost:8761
+#  Application web : http://localhost:4200
+#  Point d'entrée unique des API : http://localhost:8080 (Gateway). Eureka : http://localhost:8761
 # =====================================================================
 name: forest-fire-watch
 
@@ -347,6 +348,23 @@ services:
       timeout: 5s
       retries: 12
       start_period: 60s
+    networks: [ffw-net]
+
+  # ------------------------------------------------------------------ frontend
+  webapp:                                # Angular servi par Nginx : http://localhost:4200
+    build: ../Frontend/WebApp
+    image: ffw/webapp:1.0
+    container_name: ffw-webapp
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks: [ffw-net]
 
 volumes:

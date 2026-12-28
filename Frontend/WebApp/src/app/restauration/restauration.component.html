@@ -1,0 +1,45 @@
+<h1>Restauration</h1>
+<p class="aide">Une zone arrive ici toute seule quand un incident est clos. Trois étapes : évaluer les dégâts, créer un plan, suivre la repousse.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+<p class="message succes" *ngIf="succes">{{ succes }}</p>
+
+<div class="cadre tableau">
+  <p class="vide" *ngIf="!zones.length">Aucune zone brûlée.</p>
+  <table *ngIf="zones.length">
+    <thead><tr><th>N°</th><th>Incident</th><th>Gouvernorat</th><th>Surface</th><th>Végétation cible</th><th>Repousse</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let z of zones" [class.choisi]="z.id === choisieId">
+        <td>{{ z.id }}</td><td>{{ z.incidentId }}</td><td>{{ z.gouvernorat }}</td><td>{{ z.surfaceBruleeHa }} ha</td>
+        <td>{{ z.plan?.vegetationCible ?? '—' }}</td><td>{{ derniereCouverture(z) }}</td>
+        <td><span class="badge {{ z.statut }}">{{ z.statut | libelle }}</span></td>
+        <td class="actions"><button class="secondaire" *ngIf="z.statut !== 'RESTAUREE' && auth.a('GARDE', 'ADMIN')" (click)="choisieId = z.id">Continuer</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-container *ngIf="choisie as z">
+  <ng-container *ngIf="z.statut !== 'RESTAUREE'">
+  <h2>Zone n° {{ z.id }}</h2>
+  <form class="formulaire cadre" *ngIf="z.statut === 'A_EVALUER'" (ngSubmit)="evaluer(z)">
+    <h2>Étape 1 : évaluer les dégâts</h2>
+    <label>Arbres perdus <input type="number" min="0" name="arbres" [(ngModel)]="evaluation.arbresPerdus" required></label>
+    <label>État du sol <select name="sol" [(ngModel)]="evaluation.etatSol">
+      <option *ngFor="let s of ['STABLE', 'DEGRADE', 'FORTEMENT_DEGRADE']" [value]="s">{{ s | libelle }}</option></select></label>
+    <label>Gravité <select name="gravite" [(ngModel)]="evaluation.gravite">
+      <option *ngFor="let g of ['FAIBLE', 'MOYENNE', 'FORTE', 'TOTALE']" [value]="g">{{ g | libelle }}</option></select></label>
+    <label class="case"><input type="checkbox" name="erosion" [(ngModel)]="evaluation.risqueErosion"> Risque d'érosion</label>
+    <button type="submit">Enregistrer l'évaluation</button>
+  </form>
+  <form class="formulaire cadre" *ngIf="z.statut === 'EVALUEE'" (ngSubmit)="planifier(z)">
+    <h2>Étape 2 : créer le plan (nettoyage et reboisement)</h2>
+    <label>Budget estimé (DT) <input type="number" min="0" name="budget" [(ngModel)]="budget" required></label>
+    <button type="submit">Créer le plan</button>
+  </form>
+  <form class="formulaire cadre" *ngIf="z.statut === 'EN_RESTAURATION'" (ngSubmit)="suivre(z)">
+    <h2>Étape 3 : suivre la repousse (zone restaurée à partir de 70 %)</h2>
+    <label>Couverture végétale (%) <input type="number" min="0" max="100" name="couverture" [(ngModel)]="couverture" required></label>
+    <button type="submit">Ajouter le suivi</button>
+  </form>
+  </ng-container>
+</ng-container>

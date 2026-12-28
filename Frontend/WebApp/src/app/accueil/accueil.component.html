@@ -1,0 +1,17 @@
+<h1>Bonjour {{ auth.nom }}</h1>
+<p class="aide">Situation actuelle des forêts surveillées.</p>
+
+<section class="chiffres cadre">
+  <a routerLink="/signalements"><strong>{{ feux ?? '…' }}</strong> feux confirmés</a>
+  <a routerLink="/incidents" *ngIf="auth.a('GARDE', 'PROTECTION_CIVILE', 'ADMIN')"><strong>{{ incidents ?? '…' }}</strong> incidents en cours</a>
+  <a routerLink="/ressources"><strong>{{ libres ?? '…' }}</strong> véhicules et équipes disponibles</a>
+  <a routerLink="/foret"><strong>{{ brules ?? '…' }}</strong> secteurs brûlés</a>
+</section>
+
+<h2>Le parcours d'un feu</h2>
+<ol class="parcours cadre">
+  <li><a routerLink="/signalements">Signalements</a><span>Un garde ou un bénévole signale un feu, puis un garde le confirme.</span></li>
+  <li><a routerLink="/incidents">Incidents</a><span>Un incident s'ouvre tout seul et les véhicules les plus proches sont réservés.</span></li>
+  <li><a routerLink="/ressources">Ressources</a><span>Les véhicules sont libérés tout seuls quand l'incident est clos.</span></li>
+  <li><a routerLink="/restauration">Restauration</a><span>La zone brûlée est évaluée, replantée et suivie jusqu'à la repousse.</span></li>
+</ol>

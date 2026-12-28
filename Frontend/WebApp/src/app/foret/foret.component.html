@@ -1,0 +1,27 @@
+<h1>Forêt</h1>
+<p class="aide">Les secteurs surveillés, leur végétation et leur état.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+
+<div class="cadre tableau">
+  <table>
+    <thead><tr><th>Code</th><th>Secteur</th><th>Gouvernorat</th><th>Végétation</th><th>État</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let s of secteurs" [class.choisi]="feux?.secteurId === s.id">
+        <td>{{ s.code }}</td><td>{{ s.nom }}</td><td>{{ s.gouvernorat }}</td><td>{{ s.vegetation }}</td>
+        <td><span class="badge {{ s.etat }}">{{ s.etat | libelle }}</span></td>
+        <td class="actions"><button class="secondaire" (click)="voirFeux(s)">Voir les feux en cours</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-container *ngIf="feux as f">
+  <h2>Feux en cours : {{ f.nom }}</h2>
+  <div class="cadre">
+    <p class="vide" *ngIf="f.nombreFeux === 0">Aucun feu en cours dans ce secteur.</p>
+    <table *ngIf="f.nombreFeux > 0">
+      <thead><tr><th>Type</th><th>Intensité</th><th>Description</th></tr></thead>
+      <tbody><tr *ngFor="let x of f.feux"><td>{{ x.type | libelle }}</td><td>{{ x.intensite }} / 5</td><td>{{ x.description }}</td></tr></tbody>
+    </table>
+  </div>
+</ng-container>

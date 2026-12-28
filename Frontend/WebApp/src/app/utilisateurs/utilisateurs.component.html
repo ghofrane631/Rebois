@@ -1,0 +1,38 @@
+<h1>Utilisateurs</h1>
+<p class="aide">Le compte et le mot de passe sont dans Keycloak. Ici, on garde le profil, la caserne et les gouvernorats suivis.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+<p class="message succes" *ngIf="succes">{{ succes }}</p>
+
+<div class="formulaire cadre" *ngIf="profil as p">
+  <h2>Mon profil</h2>
+  <span>{{ p.nom }}, {{ p.role | libelle }}. Gouvernorats suivis : {{ p.gouvernorats.join(', ') || 'aucun' }}.</span>
+</div>
+<form class="formulaire cadre" *ngIf="profilAbsent" (ngSubmit)="creerProfil()">
+  <h2>Créer mon profil</h2>
+  <label>Nom <input name="nom" [(ngModel)]="nouveau.nom" required></label>
+  <label>E-mail <input type="email" name="email" [(ngModel)]="nouveau.email" required></label>
+  <label>Gouvernorat suivi <input name="gouv" [(ngModel)]="nouveau.gouvernorat" required></label>
+  <button type="submit">Créer</button>
+</form>
+
+<form class="formulaire cadre" *ngIf="auth.a('ADMIN')" (ngSubmit)="creerUnite()">
+  <h2>Ajouter une caserne</h2>
+  <label>Nom <input name="nomU" [(ngModel)]="unite.nom" required></label>
+  <label>Gouvernorat <input name="gouvU" [(ngModel)]="unite.gouvernorat" required></label>
+  <button type="submit">Ajouter</button>
+</form>
+
+<ng-container *ngIf="auth.a('ADMIN', 'PROTECTION_CIVILE', 'GARDE')">
+  <h2>Profils enregistrés</h2>
+  <div class="cadre tableau">
+    <p class="vide" *ngIf="!utilisateurs.length">Aucun profil.</p>
+    <table *ngIf="utilisateurs.length">
+      <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Caserne</th><th>Gouvernorats</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let u of utilisateurs">
+          <td>{{ u.nom }}</td><td>{{ u.email }}</td><td>{{ u.role | libelle }}</td><td>{{ u.uniteId ?? '—' }}</td><td>{{ u.gouvernorats.join(', ') }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>

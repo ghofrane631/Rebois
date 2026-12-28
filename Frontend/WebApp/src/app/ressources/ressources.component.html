@@ -1,0 +1,69 @@
+<h1>Ressources</h1>
+<p class="aide">Les véhicules et les équipes de chaque caserne. Les plus proches du feu sont réservés, puis libérés à la fin de l'incident.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+<p class="message succes" *ngIf="succes">{{ succes }}</p>
+
+<form class="formulaire cadre" *ngIf="auth.a('ADMIN')" (ngSubmit)="ajouter()">
+  <h2>Ajouter un véhicule ou une équipe</h2>
+  <label>Type <select name="type" [(ngModel)]="nouvelle.type"><option *ngFor="let t of types" [value]="t">{{ t | libelle }}</option></select></label>
+  <label>N° de caserne <input type="number" name="unite" min="1" [(ngModel)]="nouvelle.uniteId" required></label>
+  <label>Gouvernorat <input name="gouvernorat" [(ngModel)]="nouvelle.gouvernorat" required maxlength="30"></label>
+  <label>Latitude <input type="number" step="any" name="lat" [(ngModel)]="nouvelle.latitude" required></label>
+  <label>Longitude <input type="number" step="any" name="lng" [(ngModel)]="nouvelle.longitude" required></label>
+  <button type="submit">Ajouter</button>
+</form>
+
+<form class="formulaire cadre" *ngIf="auth.a('PROTECTION_CIVILE', 'ADMIN')" (ngSubmit)="reserver()">
+  <h2>Réserver les plus proches d'un feu</h2>
+  <label>N° d'incident <input type="number" name="incident" min="1" [(ngModel)]="demande.incidentId" required></label>
+  <label>Type <select name="typeR" [(ngModel)]="demande.type"><option *ngFor="let t of types" [value]="t">{{ t | libelle }}</option></select></label>
+  <label>Nombre <input type="number" name="nombre" min="1" max="10" [(ngModel)]="demande.nombre" required></label>
+  <label>Latitude du feu <input type="number" step="any" name="latR" [(ngModel)]="demande.lat" required></label>
+  <label>Longitude du feu <input type="number" step="any" name="lngR" [(ngModel)]="demande.lng" required></label>
+  <button type="submit">Réserver</button>
+  <button type="button" class="secondaire" (click)="voirReservations()">Voir les réservations</button>
+</form>
+
+<ng-container *ngIf="reservations">
+  <h2>Réservations de l'incident {{ demande.incidentId }}</h2>
+  <div class="cadre tableau">
+    <p class="vide" *ngIf="!reservations.length">Aucune réservation pour cet incident.</p>
+    <table *ngIf="reservations.length">
+      <thead><tr><th>Véhicule</th><th>Début</th><th>Fin</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of reservations">
+          <td>{{ r.type | libelle }} n° {{ r.ressourceId }}</td><td>{{ r.debut | heure }}</td><td>{{ r.fin | heure }}</td>
+          <td><span class="badge {{ r.statut }}">{{ r.statut | libelle }}</span></td>
+          <td class="actions"><button class="secondaire" *ngIf="r.statut === 'ACTIVE'" (click)="liberer(r)">Libérer</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
+
+<h2>Tous les véhicules et équipes ({{ affichees.length }})</h2>
+<div class="cadre tableau">
+  <div class="formulaire">
+    <label>Afficher
+      <select name="filtre" [(ngModel)]="filtre">
+        <option value="">Tous</option><option value="DISPONIBLE">Disponibles</option>
+        <option value="RESERVEE">Réservés</option><option value="EN_MAINTENANCE">En maintenance</option>
+      </select>
+    </label>
+  </div>
+  <table>
+    <thead><tr><th>N°</th><th>Type</th><th>Caserne</th><th>Gouvernorat</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let r of affichees">
+        <td>{{ r.id }}</td><td>{{ r.type | libelle }}</td><td>{{ r.uniteId }}</td><td>{{ r.gouvernorat }}</td>
+        <td><span class="badge {{ r.statut }}">{{ r.statut | libelle }}</span></td>
+        <td class="actions">
+          <ng-container *ngIf="auth.a('PROTECTION_CIVILE', 'ADMIN')">
+            <button class="secondaire" *ngIf="r.statut === 'DISPONIBLE'" (click)="changerStatut(r, 'EN_MAINTENANCE')">Mettre en maintenance</button>
+            <button class="secondaire" *ngIf="r.statut === 'EN_MAINTENANCE'" (click)="changerStatut(r, 'DISPONIBLE')">Remettre en service</button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,46 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #1b2620; background: #f3f6f3; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 28px 0 10px; }
+.aide { color: #56635b; font-size: 14px; margin: 0 0 18px; max-width: 100ch; }
+.chargement { padding: 40px; color: #56635b; }
+
+.cadre { background: #fff; border: 1px solid #dde5df; border-radius: 8px; }
+.formulaire { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 16px; margin-bottom: 16px; }
+.formulaire h2 { width: 100%; margin: 0; }
+.formulaire label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #46534b; }
+.formulaire label.large { flex: 1; min-width: 200px; }
+.formulaire label.case { flex-direction: row; align-items: center; padding-bottom: 8px; }
+input, select { padding: 7px 9px; border: 1px solid #b9c6bd; border-radius: 6px; font: inherit; font-size: 14px; background: #fff; color: inherit; }
+input[type=number] { width: 110px; }
+
+button { background: #b5371f; color: #fff; border: 1px solid transparent; padding: 8px 13px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+button:hover { filter: brightness(.93); }
+button.secondaire { background: #fff; color: #1c3a2a; border-color: #b9c6bd; }
+button:disabled { opacity: .45; cursor: default; filter: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #e0a021; outline-offset: 1px; }
+
+.tableau { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6ece7; vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 13px; color: #46534b; font-weight: 600; background: #f8faf8; }
+td.actions { white-space: nowrap; text-align: right; }
+td.actions button + button { margin-left: 6px; }
+tr.choisi td { background: #eef5f0; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e6ece7; color: #2c3a32; white-space: nowrap; }
+.DISPONIBLE, .INTACT, .RESTAUREE, .FAIBLE, .LIBEREE { background: #d5efdc; color: #17512b; }
+.RESERVEE, .EN_COURS, .ACTIVE, .MODERE, .SIGNALE, .EN_RESTAURATION, .EVALUEE, .MAITRISE { background: #fbecc0; color: #664600; }
+.ELEVE, .A_EVALUER, .MOYENS_A_AFFECTER, .OUVERT, .SECTEUR_A_VERIFIER { background: #fddcbf; color: #7a3500; }
+.TRES_ELEVE, .CONFIRME, .BRULE { background: #f8c9bf; color: #7c1d0b; }
+.EXTREME { background: #a32812; color: #fff; }
+
+.message { padding: 10px 14px; border-radius: 6px; font-size: 14px; margin: 0 0 16px; }
+.message.erreur { background: #fbe3dd; color: #7c1d0b; }
+.message.succes { background: #d5efdc; color: #17512b; }
+.vide { padding: 20px; color: #56635b; font-size: 14px; margin: 0; }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.deux > .cadre { padding: 16px; }
+.deux h2 { margin-top: 0; }
+.liste { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }

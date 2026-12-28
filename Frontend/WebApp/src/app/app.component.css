@@ -1,0 +1,11 @@
+header { display: flex; align-items: center; gap: 8px 24px; padding: 10px 24px; background: #1c3a2a; color: #fff; flex-wrap: wrap; }
+.logo { color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; flex: 1; }
+nav a { color: #cfe0d5; text-decoration: none; padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+nav a:hover, nav a.actif { background: #2f5a40; color: #fff; }
+.compte { display: flex; align-items: center; gap: 12px; }
+.identite { display: flex; flex-direction: column; line-height: 1.25; font-size: 14px; font-weight: 600; text-align: right; }
+.identite small { font-weight: 400; color: #cfe0d5; font-size: 12px; }
+.compte button { background: transparent; border: 1px solid #6f927e; color: #fff; }
+main { max-width: 1160px; margin: 0 auto; padding: 24px; }
+@media (max-width: 760px) { header { padding: 10px 16px; } nav { order: 3; flex: 1 0 100%; } .compte { margin-left: auto; } main { padding: 16px; } }

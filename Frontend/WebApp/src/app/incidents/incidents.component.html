@@ -1,0 +1,46 @@
+<h1>Incidents</h1>
+<p class="aide">Un incident s'ouvre tout seul quand un feu est confirmé. La protection civile le suit jusqu'à la clôture.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+<p class="message succes" *ngIf="succes">{{ succes }}</p>
+
+<div class="cadre tableau">
+  <p class="vide" *ngIf="!incidents.length">Aucun incident.</p>
+  <table *ngIf="incidents.length">
+    <thead><tr><th>N°</th><th>Ouvert le</th><th>Gouvernorat</th><th>Risque</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let i of incidents" [class.choisi]="detail?.incident?.id === i.id">
+        <td>{{ i.id }}</td><td>{{ i.ouvertLe | heure }}</td><td>{{ i.gouvernorat }}</td>
+        <td><span class="badge {{ i.niveauRisque }}">{{ i.niveauRisque | libelle }}</span></td>
+        <td><span class="badge {{ i.statut }}">{{ i.statut | libelle }}</span></td>
+        <td class="actions"><button class="secondaire" (click)="ouvrir(i.id)">Suivre</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-container *ngIf="detail as d">
+  <h2>Incident n° {{ d.incident.id }}</h2>
+  <div class="deux">
+    <section class="cadre">
+      <h2>Véhicules et équipes engagés</h2>
+      <p class="aide" *ngIf="!d.moyens.length">Aucun véhicule engagé.</p>
+      <ul class="liste"><li *ngFor="let m of d.moyens">{{ m.type | libelle }} n° {{ m.ressourceId }}</li></ul>
+    </section>
+    <section class="cadre">
+      <h2>Chronologie</h2>
+      <ul class="liste"><li *ngFor="let c of d.chronologie">{{ c.heure | heure }} : {{ c.action }}</li></ul>
+    </section>
+  </div>
+
+  <ng-container *ngIf="auth.a('PROTECTION_CIVILE', 'ADMIN') && d.incident.statut !== 'CLOS'">
+    <h2>Actions</h2>
+    <button *ngIf="d.incident.statut === 'EN_COURS'" (click)="maitriser(d.incident.id)">Le feu est maîtrisé</button>&nbsp;
+    <button class="secondaire" *ngIf="d.incident.statut !== 'MAITRISE'" (click)="demanderCamion(d.incident.id)">Demander un camion</button>
+    <form class="formulaire cadre" *ngIf="d.incident.statut === 'MAITRISE'" (ngSubmit)="cloturer(d.incident.id)">
+      <label>Surface brûlée (ha) <input type="number" min="0" step="any" name="surface" [(ngModel)]="bilan.surfaceBruleeHa" required></label>
+      <label>Durée (min) <input type="number" min="0" name="duree" [(ngModel)]="bilan.dureeMin" required></label>
+      <label class="large">Cause <input name="cause" [(ngModel)]="bilan.cause"></label>
+      <button type="submit">Clore l'incident</button>
+    </form>
+  </ng-container>
+</ng-container>

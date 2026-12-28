@@ -1,0 +1,13 @@
+<header>
+  <a routerLink="/" class="logo">Forest Fire Watch</a>
+  <nav>
+    <a *ngFor="let l of liens" [routerLink]="l.route" routerLinkActive="actif">{{ l.nom }}</a>
+  </nav>
+  <div class="compte">
+    <span class="identite">{{ auth.nom }}<small>{{ auth.role | libelle }}</small></span>
+    <button (click)="auth.deconnexion()">Se déconnecter</button>
+  </div>
+</header>
+<main>
+  <router-outlet></router-outlet>
+</main>

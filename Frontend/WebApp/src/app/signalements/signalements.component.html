@@ -1,0 +1,40 @@
+<h1>Signalements</h1>
+<p class="aide">Un garde ou un bénévole signale un feu. Le secteur est trouvé avec la position GPS. Un garde confirme ensuite.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+<p class="message succes" *ngIf="succes">{{ succes }}</p>
+
+<form class="formulaire cadre" *ngIf="auth.a('GARDE', 'BENEVOLE')" (ngSubmit)="signaler()">
+  <h2>Signaler un feu</h2>
+  <label>Près de
+    <select name="secteur" [ngModel]="null" (ngModelChange)="placer($event)">
+      <option [ngValue]="null" disabled>Choisir un secteur</option>
+      <option *ngFor="let s of secteurs" [ngValue]="s">{{ s.nom }}</option>
+    </select>
+  </label>
+  <label>Latitude <input type="number" step="any" name="lat" [(ngModel)]="nouveau.latitude" required></label>
+  <label>Longitude <input type="number" step="any" name="lng" [(ngModel)]="nouveau.longitude" required></label>
+  <label>Type <select name="type" [(ngModel)]="nouveau.type"><option *ngFor="let t of types" [value]="t">{{ t | libelle }}</option></select></label>
+  <label>Intensité (1 à 5) <input type="number" min="1" max="5" name="intensite" [(ngModel)]="nouveau.intensite" required></label>
+  <label class="large">Description <input name="description" [(ngModel)]="nouveau.description" maxlength="500"></label>
+  <button type="submit">Signaler</button>
+</form>
+
+<div class="cadre tableau">
+  <p class="vide" *ngIf="!signalements.length">Aucun signalement pour le moment.</p>
+  <table *ngIf="signalements.length">
+    <thead><tr><th>Date</th><th>Type</th><th>Intensité</th><th>Secteur</th><th>Description</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let s of signalements">
+        <td>{{ s.creeLe | heure }}</td><td>{{ s.type | libelle }}</td><td>{{ s.intensite }} / 5</td>
+        <td>{{ nomSecteur(s.secteurId) }}</td><td>{{ s.description }}</td>
+        <td><span class="badge {{ s.statut }}">{{ s.statut | libelle }}</span></td>
+        <td class="actions">
+          <ng-container *ngIf="aTraiter(s) && auth.a('GARDE')">
+            <button (click)="confirmer(s)">Confirmer le feu</button>
+            <button class="secondaire" (click)="fausseAlerte(s)">Fausse alerte</button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

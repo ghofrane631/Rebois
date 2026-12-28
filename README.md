@@ -105,7 +105,7 @@ Les rôles sont gérés par **Keycloak**. Le rôle est porté par le **JWT**, v�
 | 🚒 | **Ressources** | Kmar Srarfi | MySQL | Moyens de lutte : réservation, pré-positionnement, libération |
 | 🌱 | **Restauration** | Ayoub Abed | MySQL | Dégâts, plans de restauration, suivi de la repousse |
 
-> 🤝 L'infrastructure partagée (Gateway, Eureka, Config Server, Keycloak, RabbitMQ, Docker) et le frontend (à venir) sont répartis entre **tous les membres**.
+> 🤝 L'infrastructure partagée (Gateway, Eureka, Config Server, Keycloak, RabbitMQ, Docker) et le frontend Angular sont répartis entre **tous les membres**.
 
 ---
 
@@ -114,7 +114,7 @@ Les rôles sont gérés par **Keycloak**. Le rôle est porté par le **JWT**, v�
 ```mermaid
 flowchart TB
     subgraph CLIENT["🖥️ Clients"]
-        FE["Angular WebApp<br/>(à venir)"]
+        FE["Angular WebApp<br/>:4200"]
         MO["MobileApp<br/>(à venir)"]
     end
 
@@ -499,7 +499,7 @@ sequenceDiagram
 | 🛟 Résilience | **Resilience4j** | Timeout, retry, circuit breaker |
 | 🗄️ Données | **MySQL** · **PostgreSQL + PostGIS** · **MongoDB** | Une base par service |
 | 🐳 Déploiement | **Docker** · Docker Compose | Images et lancement global |
-| 🖥️ Frontend | **Angular** · MobileApp *(à venir)* | Consommera les API via la Gateway |
+| 🖥️ Frontend | **Angular 18** · MobileApp *(à venir)* | Consomme les API via la Gateway, connexion Keycloak |
 | 🔭 Observabilité | Actuator · Eureka | Santé des services (`/actuator/health`, `/actuator/info`) |
 
 ---
@@ -508,7 +508,7 @@ sequenceDiagram
 
 ### 🐳 Avec Docker (méthode recommandée)
 
-Le projet complet (7 microservices, Gateway, Eureka, Config Server, Keycloak, RabbitMQ et les bases) démarre en **15 conteneurs** :
+Le projet complet (7 microservices, Gateway, Eureka, Config Server, Keycloak, RabbitMQ, les bases et le frontend) démarre en **16 conteneurs** :
 
 ```bash
 cd Backend
@@ -519,6 +519,7 @@ docker compose ps           # attendre que tout soit "healthy" (2 à 3 minutes)
 
 | Interface | Adresse | Identifiants |
 |---|---|---|
+| 🖥️ Application web | http://localhost:4200 | un compte de démonstration (`garde`, `admin`…) |
 | 📘 Swagger regroupé | http://localhost:8080/swagger-ui.html | jeton Keycloak (bouton **Authorize**) |
 | 📇 Eureka | http://localhost:8761 | |
 | 🗂️ Config Server | http://localhost:8888/ressources-service/default | |
@@ -560,7 +561,7 @@ Invoke-RestMethod http://localhost:8080/api/ressources -Headers @{Authorization=
 | 3 | `discovery-server` | 8761 | http://localhost:8761 |
 | 4 | Les microservices | 8081-8087 | Chacun apparaît **UP** dans Eureka |
 | 5 | `api-gateway` | 8080 | http://localhost:8080/api/ressources |
-| 6 | Frontend *(à venir)* | 4200 | http://localhost:4200 |
+| 6 | Frontend (`Frontend/WebApp`, `npm install` puis `npm start`) | 4200 | http://localhost:4200 |
 
 > 💡 Les bases sont créées automatiquement au premier démarrage (`createDatabaseIfNotExist=true`).
 > Avec un autre mot de passe MySQL, définir les variables d'environnement `DB_USER` et `DB_PASSWORD`.
@@ -596,7 +597,7 @@ mvn test
 ```
 Rebois/
 ├── 📂 Backend/
-│   ├── 🐳 docker-compose.yml        lancement global (15 conteneurs)
+│   ├── 🐳 docker-compose.yml        lancement global (16 conteneurs)
 │   ├── .env.example                 variables (mots de passe)
 │   ├── 🚪 api-gateway/              Spring Cloud Gateway + Swagger regroupé
 │   ├── 🗂️ config-server/            Config Server : src/main/resources/config/<service>.properties
@@ -611,7 +612,7 @@ Rebois/
 │       ├── ms-coordination-crise/   🚨 Coordination de crise
 │       ├── ressources-service/      🚒 Ressources
 │       └── restauration-service/    🌱 Restauration
-├── 🖥️ Frontend/                     WebApp (Angular) et MobileApp : à venir
+├── 🖥️ Frontend/                     WebApp (Angular 18) ; MobileApp : à venir
 ├── 📚 Documentation/
 │   ├── Presentation/                support de la validation
 │   ├── Captures/                    captures (Eureka)
@@ -681,7 +682,7 @@ gitGraph
 | S6 | Appels synchrones OpenFeign | ✅ |
 | S7 | Événements RabbitMQ | ✅ |
 | S8 | Sécurité Keycloak | ✅ |
-| S9 | Docker ✅ · frontend ⏳ | 🔄 |
+| S9 | Docker · frontend Angular | ✅ |
 | S10 | **Démo et soutenance** | ⏳ |
 
 ### ⚠️ Risques identifiés

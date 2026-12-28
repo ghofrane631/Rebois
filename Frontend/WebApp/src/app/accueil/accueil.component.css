@@ -1,0 +1,8 @@
+.chiffres { display: flex; flex-wrap: wrap; }
+.chiffres a { flex: 1; min-width: 190px; padding: 18px 20px; text-decoration: none; color: #46534b; font-size: 14px; }
+.chiffres a:hover { background: #f8faf8; }
+.chiffres strong { display: block; font-size: 32px; line-height: 1.15; color: #1c3a2a; }
+.parcours { margin: 0; padding: 8px 20px 8px 44px; }
+.parcours li { padding: 10px 0; }
+.parcours a { color: #1c3a2a; font-weight: 600; display: inline-block; min-width: 130px; }
+.parcours span { font-size: 14px; }

@@ -1,0 +1,28 @@
+<h1>Risque</h1>
+<p class="aide">L'indice de danger va de 0 à 100. S'il devient extrême, un camion est placé à l'avance près du secteur.</p>
+<p class="message erreur" *ngIf="erreur">{{ erreur }}</p>
+<p class="message succes" *ngIf="succes">{{ succes }}</p>
+
+<form class="formulaire cadre" *ngIf="auth.a('GARDE')" (ngSubmit)="ajouter()">
+  <h2>Ajouter un relevé météo</h2>
+  <label>Secteur <select name="secteur" [(ngModel)]="releve.secteurId"><option *ngFor="let s of secteurs" [ngValue]="s.id">{{ s.nom }}</option></select></label>
+  <label>Température (°C) <input type="number" name="t" min="-30" max="60" [(ngModel)]="releve.temperature" required></label>
+  <label>Humidité (%) <input type="number" name="h" min="0" max="100" [(ngModel)]="releve.humidite" required></label>
+  <label>Vent (km/h) <input type="number" name="v" min="0" max="300" [(ngModel)]="releve.vent" required></label>
+  <label>Jours sans pluie <input type="number" name="j" min="0" [(ngModel)]="releve.joursSansPluie" required></label>
+  <button type="submit">Enregistrer</button>
+</form>
+
+<div class="cadre tableau">
+  <p class="vide" *ngIf="!indices.length">Aucun indice calculé. Un garde doit ajouter un relevé météo.</p>
+  <table *ngIf="indices.length">
+    <thead><tr><th>Secteur</th><th>Indice</th><th>Niveau</th><th>Feux récents</th><th>Mis à jour</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let i of indices">
+        <td>{{ nomSecteur(i.secteurId) }}</td><td>{{ i.indice }} / 100</td>
+        <td><span class="badge {{ i.niveau }}">{{ i.niveau | libelle }}</span></td>
+        <td>{{ i.feuxRecents }}</td><td>{{ i.majLe | heure }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
